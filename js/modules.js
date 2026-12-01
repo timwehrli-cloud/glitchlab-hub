@@ -244,7 +244,7 @@
      --------------------------------------------------------------- */
   /* Schweiz-Meisterschaft: Repetitions-Turnier über alle Schweiz-Module (lab/meisterschaft.js) */
   if (window.GL_DATA && window.GL_DATA.LABMODS && !window.GL_DATA.LABMODS.some(m => m.id === "meisterschaft")) {
-    window.GL_DATA.LABMODS.push({ id: "meisterschaft", n: "Schweiz-Meisterschaft", y: "Repetition vor der Prüfung", c: "#E3A300", c2: "#4A3300", req: null,
+    window.GL_DATA.LABMODS.push({ id: "meisterschaft", n: "Schweiz-Meisterschaft", y: "Repetition vor der Prüfung", c: "#E3A300", c2: "#4A3300", req: null, noGate: true,
       d: "Das grosse Turnier über alle Module: Jahreszahlen, Kantone, Nachbarn und Politik. Im Finale schreibt ihr eigene Prüfungsfragen." });
     ["Zeitreise-Champion", "Landkarten-Champion", "Politik-Champion", "Schweiz-Meister"].forEach((n, k) => {
       if (window.GL_DATA.BADGES && !window.GL_DATA.BADGES.some(b => b.id === "meisterschaft_" + (k + 1))) window.GL_DATA.BADGES.push({ id: "meisterschaft_" + (k + 1), n, mod: "meisterschaft" }); });
@@ -260,7 +260,7 @@
   }
   ((window.GL_DATA && window.GL_DATA.LABMODS) || []).forEach(m => H.registerModule({
     id: "lab-" + m.id, lab: m.id, subject: "nmg", theme: "nmg-schweiz", kind: "lab", title: m.n,
-    teaser: m.d, sub: m.y, minutes: 90, color: m.c, color2: m.c2,
+    teaser: m.d, sub: m.y, minutes: 90, color: m.c, color2: m.c2, noGate: !!m.noGate,   // noGate: ohne Freigabe der Lehrperson
     req: m.req ? { badge: m.req.badge, txt: m.req.txt.replace("Wird freigeschaltet", "Wird frei").replace("ihr ", "du ").replace(/habt\.$/, "hast.") } : undefined,
     activities: [{ id: "lab", title: m.n, maxStars: null }]
   }));
