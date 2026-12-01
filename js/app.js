@@ -329,13 +329,27 @@
   if (window.GLGlitch && GLGlitch.addSkins) GLGlitch.addSkins(APP_REW.map(a => ({ id: "as_" + a.n, n: a.skin.n, base: a.skin.base })));
   /* ---------- Deutsch · Spektakel fürs Ohr: Tonstudio-Hintergrund, Studio-Möbel, zwei Tanz-Figuren, Emote und Skin ----------
      Frei durch die Diplome der drei Hörspiel-Module im gLiTCh-Lab (hsp_…_1 bis _4). «Alle Diplome» = Modul mit allen Sternen geschafft. */
-  const HSP_MOD = { hsp_tonstudio: "Auftakt: Im Tonstudio", hsp_geschichte: "Alles beginnt mit einer guten Geschichte", hsp_skript: "Das Hörspielskript" };
+  const HSP_MOD = { hsp_tonstudio: "Auftakt: Im Tonstudio", hsp_geschichte: "Alles beginnt mit einer guten Geschichte", hsp_skript: "Das Hörspielskript", hsp_erzaehler: "Erzählerinnen und Erzähler" };
   const HSP_DIP = { hsp_tonstudio: ["Hörspiel-Kenner", "Tonstudio-Profi", "Fachwort-Ass", "Studio-Star"], hsp_geschichte: ["Buch-Detektiv", "Zuhör-Profi", "Stimmen-Kenner", "Nordwärts!"],
-    hsp_skript: ["Skript-Kenner", "Traktor-Profi", "Regie-Talent", "Hörspiel-Autor"] };
+    hsp_skript: ["Skript-Kenner", "Traktor-Profi", "Regie-Talent", "Hörspiel-Autor"], hsp_erzaehler: ["Erzähl-Profi", "Nacht-Detektiv", "Mühlen-Mutig", "Erzählstimme"] };
   const hspAll = mod => [1, 2, 3, 4].every(k => myBadges().has(`${mod}_${k}`));
   const hspTxt = (mod, k) => k ? `Diplom «${HSP_DIP[mod][k - 1]}» (${HSP_MOD[mod]})` : `«${HSP_MOD[mod]}» mit allen Sternen abschliessen (alle 4 Diplome)`;
   const NOTE = (x, y, c) => `<path d="M${x + 2} ${y}v5" stroke="${c}" stroke-width=".9"/><path d="M${x + 2} ${y}l2 1" stroke="${c}" stroke-width=".9"/><ellipse cx="${x + 1}" cy="${y + 5}" rx="1.4" ry="1" fill="${c}"/>`;
   const HSP_ROOM = [
+    /* Erzählerinnen und Erzähler */
+    { id: "hr_hsp_buecher", mod: "hsp_erzaehler", dip: 1, slot: "deko", n: "Bücherstapel mit Kerze", box: [94, 50, 28, 42],
+      svg: [["#7A5CC9", 0], ["#D52B1E", 2], ["#1FA3C7", -1], ["#E3A300", 1]].map(([c, dx], k) => `<rect x="${98 + dx}" y="${86 - k * 7}" width="22" height="6" rx="1" fill="${c}" stroke="#2A1C10" stroke-width=".6"/><rect x="${100 + dx}" y="${88 - k * 7}" width="18" height="1" fill="#FFF8EE" opacity=".6"/>`).join("")
+        + `<rect x="107" y="52" width="5" height="10" fill="#FFF3D1" stroke="#C9B79A" stroke-width=".5"/><path d="M109.5 52v-2" stroke="#2A1C10" stroke-width=".6"/>`
+        + `<g class="rm-glowpulse"><ellipse cx="109.5" cy="48" rx="2.2" ry="3.4" fill="#FFC21A"/><ellipse cx="109.5" cy="48.8" rx="1" ry="1.8" fill="#FFF3B0"/></g>` },
+    { id: "hr_hsp_rabe", mod: "hsp_erzaehler", dip: 2, slot: "rechts", n: "Rabe auf der Stange", box: [118, 34, 40, 58],
+      svg: `<rect x="136" y="56" width="3" height="36" fill="#5D3A1A"/><rect x="128" y="90" width="20" height="3" rx="1" fill="#3A2410"/><rect x="122" y="54" width="32" height="3" rx="1.5" fill="#8B5A2B"/>`
+        + `<g class="rm-bob"><path d="M132 54c-2-6 0-12 6-14 4-1 8 1 9 5l5 1-5 2c0 4-3 6-6 6z" fill="#1A1424"/><path d="M134 48c3 3 8 3 10 0" stroke="#2E2440" stroke-width="1.6" fill="none"/><path d="M147 45l6 1.4-6 1.2z" fill="#3A3A44"/>`
+        + `<g class="rm-blink"><circle cx="143" cy="44" r="1.2" fill="#FFC21A"/></g><path d="M134 54l-2 2M138 54l1 2" stroke="#3A3A44" stroke-width=".8"/></g>` },
+    { id: "hr_hsp_muehle", mod: "hsp_erzaehler", dip: 3, slot: "wand", n: "Bild: Die Mühle bei Nacht", box: [4, 20, 32, 36],
+      svg: `<rect x="5" y="21" width="30" height="32" rx="1" fill="#5D3A1A"/><rect x="7" y="23" width="26" height="28" fill="#141A3A"/><circle cx="27" cy="28" r="3" fill="#FFF3B0"/>`
+        + `<rect x="13" y="38" width="12" height="13" fill="#2A1F44"/><path d="M12 38l7-5 7 5z" fill="#3A2A5A"/><rect x="17" y="43" width="3" height="3" fill="#FFC21A"/>`
+        + `<g class="rm-spinslow" style="transform-origin:19px 36px"><path d="M19 36l-7-7M19 36l7-7M19 36l-7 7M19 36l7 7" stroke="#9AA3B5" stroke-width="1.4"/></g>`
+        + `<path d="M8 33l2 1 2-1M28 36l2 1 2-1" stroke="#0B0714" stroke-width=".7" fill="none"/>` },
     { id: "hr_hsp_platte", mod: "hsp_tonstudio", dip: 1, slot: "wand", n: "Goldene Schallplatte", box: [4, 20, 32, 36],
       svg: `<rect x="6" y="22" width="28" height="32" rx="1.5" fill="#3A2A1A"/><rect x="8" y="24" width="24" height="28" fill="#14062E"/><circle cx="20" cy="36" r="9.5" fill="#E8B923"/><circle cx="20" cy="36" r="7" fill="none" stroke="#C98A00" stroke-width=".5"/><circle cx="20" cy="36" r="4.6" fill="none" stroke="#C98A00" stroke-width=".5"/><circle cx="20" cy="36" r="2.6" fill="#E53935"/><circle cx="20" cy="36" r=".7" fill="#14062E"/><rect x="12" y="47" width="16" height="3" fill="#C98A00"/><path d="M14 48.5h12" stroke="#FFF3C4" stroke-width=".6"/>`
         + `<g class="rm-twinkle"><path d="M15 29l1 1M25 41l1 1" stroke="#FFF3C4" stroke-width="1" stroke-linecap="round"/></g>` },
@@ -386,7 +400,8 @@
   ];
   const HSP_EMOTE = { id: "he_hsp", mod: "hsp_skript", dip: 4, n: "Mikro-Drop", d: "gLiTCh hält eine Rede, lässt das Mikrofon fallen und jubelt. Applaus!", ic: "🎤", text: "Mic drop!", anim: "jubeln", farben: ["#F28C28", "#FF3B30"] };
   const HSP_SKIN = { id: "hs_hsp", mod: "hsp_skript", n: "Studio-Orange", base: "#F28C28" };
-  if (window.GLGlitch && GLGlitch.addSkins) GLGlitch.addSkins([{ id: HSP_SKIN.id, n: HSP_SKIN.n, base: HSP_SKIN.base }]);
+  const HSP_SKIN_E = { id: "hs_hsp_nacht", mod: "hsp_erzaehler", n: "Mitternacht", base: "#4A3A6E", fx: "nebula" };
+  if (window.GLGlitch && GLGlitch.addSkins) GLGlitch.addSkins([{ id: HSP_SKIN.id, n: HSP_SKIN.n, base: HSP_SKIN.base }, { id: HSP_SKIN_E.id, n: HSP_SKIN_E.n, base: HSP_SKIN_E.base, fx: HSP_SKIN_E.fx }]);
   /* ---------- NMG · Schweiz-Meisterschaft: Stadion-Hintergrund, Pokal und Fan-Sachen, Skins und Emote ----------
      Frei durch die Diplome «meisterschaft_1» bis «_4»; «alle Diplome» = Turnier mit allen Sternen gewonnen. */
   const MS_DIP = ["Zeitreise-Champion", "Landkarten-Champion", "Politik-Champion", "Schweiz-Meister"];
@@ -474,8 +489,8 @@
       out.room.push({ id: x.id, slot: x.slot, n: x.n, box: x.box, svg: x.svg, badge, mod: "Spektakel fürs Ohr", reqTxt: hspTxt(x.mod, x.dip) }); });
     { const e = HSP_EMOTE, req = hspTxt(e.mod, e.dip); if (lp || myBadges().has(`${e.mod}_${e.dip}`)) earned.push("hb:" + e.id);
       out.emotes.push({ id: e.id, badge: "hb:" + e.id, mod: "Spektakel fürs Ohr", reqTxt: req, n: e.n, d: e.d, ic: e.ic, text: e.text, anim: e.anim, farben: e.farben }); }
-    { const k = HSP_SKIN, sh = window.GLGlitch ? GLGlitch.shades(k.base) : {}; if (lp || hspAll(k.mod)) earned.push("hb:" + k.id);
-      out.skins.push({ id: k.id, badge: "hb:" + k.id, mod: "Spektakel fürs Ohr", n: k.n, base: k.base, light: sh.light, dark: sh.dark, hi: sh.hi, reqTxt: hspTxt(k.mod) }); }
+    [HSP_SKIN, HSP_SKIN_E].forEach(k => { const sh = window.GLGlitch ? GLGlitch.shades(k.base) : {}; if (lp || hspAll(k.mod)) earned.push("hb:" + k.id);
+      out.skins.push({ id: k.id, badge: "hb:" + k.id, mod: "Spektakel fürs Ohr", n: k.n, base: k.base, fx: k.fx, light: sh.light, dark: sh.dark, hi: sh.hi, reqTxt: hspTxt(k.mod) }); });
     /* Schweiz-Meisterschaft */
     MS_ROOM.forEach(x => { const badge = x.dip ? `meisterschaft_${x.dip}` : "hb:" + x.id;
       if (lp || (x.dip ? myBadges().has(badge) : msAll())) earned.push(badge);

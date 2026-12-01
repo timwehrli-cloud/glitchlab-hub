@@ -164,6 +164,15 @@ const MOD_ART = {
       ${r(64, 38, 14, 14, "#14062E")}${r(68, 42, 6, 6, "#9AA3B5")}${r(88, 42, 10, 10, "#14062E")}${r(91, 45, 4, 4, "#9AA3B5")}
       ${r(87, 23, 3, 4, "#FFD0A8")}${r(90, 23, 3, 4, "#E5A65C")}</g>
     <g class="ma-pop p1">${r(100, 10, 14, 8, "#fff")}<text x="107" y="16" font-size="5" font-family="monospace" text-anchor="middle" fill="#14062E">!!</text></g>`);
+  const hspErzaehler = svg(`
+    ${r(0, 0, 120, 60, "#141A3A")}${r(0, 48, 120, 12, "#1E2A1A")}
+    ${[[8, 6], [24, 14], [40, 4], [96, 8], [110, 18], [70, 10]].map(([x, y], k) => `<g class="ma-blink" style="animation-delay:${k * .3}s">${r(x, y, 1, 1, "#FFF3B0")}</g>`).join("")}
+    ${r(98, 4, 8, 8, "#FFF3B0")}${r(96, 6, 2, 4, "#FFF3B0")}${r(100, 3, 4, 1, "#141A3A")}
+    ${r(14, 26, 22, 22, "#2A1F44")}${r(12, 24, 26, 3, "#3A2A5A")}${r(22, 38, 6, 10, "#14062E")}${r(16, 30, 4, 4, "#FFC21A")}
+    <g class="ma-bob">${r(24, 8, 2, 16, "#9AA3B5")}${r(16, 15, 18, 2, "#9AA3B5")}${r(19, 10, 2, 12, "#9AA3B5")}${r(29, 10, 2, 12, "#9AA3B5")}</g>
+    <g class="ma-bob" style="animation-delay:.4s">${r(48, 18, 10, 6, "#1A1424")}${r(56, 16, 4, 4, "#1A1424")}${r(60, 17, 3, 1, "#3A3A44")}${r(57, 17, 1, 1, "#FFC21A")}${r(46, 20, 3, 2, "#1A1424")}</g>
+    ${r(66, 30, 40, 18, "#FFF8EE")}${r(85, 30, 2, 18, "#C9B79A")}${[34, 38, 42].map(y => r(70, y, 12, 1, "#9AA3B5") + r(89, y, 13, 1, "#9AA3B5")).join("")}
+    <g class="ma-bob" style="animation-delay:.2s">${r(108, 30, 5, 10, "#9AA3B5")}${r(109, 40, 3, 6, "#5E6676")}</g>`);
   const hspBald = (c, emo) => svg(`${r(0, 0, 120, 60, c)}<text x="60" y="38" font-size="24" text-anchor="middle" dominant-baseline="middle" style="font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif">${emo}</text><g class="ma-twinkle">${r(14, 10, 2, 2, "#FFE680")}${r(104, 44, 2, 2, "#FFE680")}</g>`);
   H.modArt = {
     "mi-start": { c: "#8B5CFF", c2: "#3A1D7A", svg: hallo },
@@ -178,7 +187,7 @@ const MOD_ART = {
     "de-hsp-tonstudio": { c: "#F28C28", c2: "#2A1A12", svg: hspStudio },
     "de-hsp-geschichte": { c: "#1FA3C7", c2: "#0B3E5A", svg: hspGeschichte },
     "de-hsp-skript": { c: "#E0533A", c2: "#3A120A", svg: hspSkript },
-    "de-hsp-erzaehler": { c: "#4A3A6E", c2: "#1A1030", svg: hspBald("#2A1F44", "🐦‍⬛") },
+    "de-hsp-erzaehler": { c: "#7A5CC9", c2: "#24104F", svg: hspErzaehler },
     "de-hsp-vertiefung": { c: "#C98A00", c2: "#4A2E00", svg: hspBald("#4A2E00", "📝") },
     "de-hsp-abschluss": { c: "#1FA3C7", c2: "#0B3E5A", svg: hspBald("#0B3E5A", "👂") },
     "de-hsp-wahl1": { c: "#2E9B4A", c2: "#0B3D24", svg: hspBald("#0B3D24", "🚐") },

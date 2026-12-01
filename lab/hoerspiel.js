@@ -333,6 +333,109 @@ hsp_skript: Object.assign({}, DE, {
   poses:{six7:"Kann ja wohl nicht wahr sein … sechs, sieben! 🤷", zen:"Ommm … der Traktor brummt so beruhigend …", juggle:"Ich jongliere mit Skript, Mikrofon und Traktorschlüssel!", selfie:"Selfie auf dem Trecker! #Kannawoniwasein"},
   game:{title:"BAUERNHOF-JAGD", how:"Dinge vom Bauernhof antippen = +1. Dinge aus der Stadt antippen = −1 Leben. Etwas vom Bauernhof verpasst = −1 Leben.",
     items:[["🚜 Traktor",1],["🐄 Kuh",1],["🌾 Weizen",1],["🐓 Huhn",1],["🐖 Schwein",1],["🥕 Rüebli",1],["🐑 Schaf",1],["🚇 U-Bahn",0],["🏢 Hochhaus",0],["🚕 Taxi",0],["🛍️ Einkaufszentrum",0],["🎡 Riesenrad",0]]}
+}),
+
+/* ================================================================ 4 Erzählerinnen und Erzähler */
+hsp_erzaehler: Object.assign({}, DE, {
+  short:"Erzählerinnen und Erzähler", slogan:"Spektakel fürs Ohr · Der 13. Februar und Krabat", c:"#7A5CC9", meter:"Erzähl-Fortschritt",
+  hello:"Heute lernt ihr die Stimme kennen, die alles zusammenhält: die Erzählerin oder den Erzähler. Und ihr hört zwei spannende Hörspiele!",
+  groups:["Wer erzählt?","Audio 4 und 5: Der 13. Februar","Audio 6: Krabat","Unser Erzähltext"],
+  prod:{kind:"hsp", name:"Euer Erzähltext", stamp:"ERZÄHLT", sub:"Erzählerinnen und Erzähler · Spektakel fürs Ohr", file:"Erzähltext", colors:POSTER, picksHead:"Unser Schauplatz", textHead:"Die Erzählstimme sagt"},
+  sections:[
+    {id:"erzrolle", g:0, type:"mc", title:"Die Erzählstimme", q:"Was macht die Erzählerin oder der Erzähler?",
+     th:{term:"Erzählrede und Figurenrede", text:"In vielen Hörspielen gibt es eine Erzählerin oder einen Erzähler. Diese Stimme gibt Informationen zum Geschehen, die man in Dialogen schlecht sagen kann. Es würde komisch klingen, wenn eine Figur sich selbst beschreibt oder sagt, was sie gerade tut. Was die Erzählstimme sagt, heisst Erzählrede. Was die Figuren miteinander sprechen, heisst Figurenrede.", weak:"Die Erzählerin ist eine der Figuren im Streit.", strong:"Die Erzählerin erklärt, was passiert, und die Figuren sprechen miteinander."},
+     qs:[
+      {q:"Was macht die Erzählerin oder der Erzähler?", pic:"scroll", o:[["info","Sie gibt Informationen zum Geschehen."],["musik","Sie macht die Musik."],["regie","Sie schreibt die Regieanweisungen."]], a:"info", why:"Die Erzählstimme sagt zum Beispiel, wo wir sind und was passiert."},
+      {q:"Warum beschreibt sich eine Figur nicht einfach selbst?", pic:"people", o:[["komisch","Das würde unnatürlich klingen."],["verboten","Das ist im Hörspiel verboten."],["zeit","Dafür ist keine Zeit."]], a:"komisch", why:"Niemand sagt im echten Leben: «Ich bin ein mutiges Mädchen mit roten Haaren.»"},
+      {q:"Wie heisst das, was die Figuren miteinander sprechen?", pic:"lingua", o:[["fig","Figurenrede"],["erz","Erzählrede"],["regie","Regieanweisung"]], a:"fig", why:"Die Figuren sprechen im Dialog. Das ist die Figurenrede."}]},
+    {id:"wersagt", g:0, type:"sort", title:"Wer sagt das?", q:"Erzählrede oder Figurenrede?", cats:[["erz","📖 Erzählrede"],["fig","💬 Figurenrede"]],
+     th:{term:"So erkennt ihr den Unterschied", text:"Die Erzählrede beschreibt: Wo sind wir? Was passiert? Wie sieht es aus? Oft steht sie in der Vergangenheit. Die Figurenrede klingt wie ein echtes Gespräch: mit Fragen, Ausrufen und unvollständigen Sätzen.", weak:"«Komm schnell!» sagt die Erzählerin.", strong:"«Komm schnell!» ruft eine Figur. Das ist Figurenrede."},
+     items:[
+      ["«Es war schon dunkel, als Olli aus dem Fenster kletterte.»","erz","Hier wird beschrieben, was passiert."],
+      ["«Psst, Ben! Komm schnell!»","fig","So spricht eine Figur mit einer anderen."],
+      ["«Am Flussufer lag ein Junge, ganz still.»","erz","Die Erzählstimme beschreibt den Schauplatz."],
+      ["«Hm … gibt es da eine Mühle?»","fig","Das «Hm» klingt wie ein echtes Gespräch."],
+      ["«Ich ging weiter, obwohl ich Angst hatte.»","erz","Auch eine Ich-Erzählstimme ist Erzählrede."],
+      ["«Wer bist du denn?»","fig","Eine Frage an eine andere Figur."],
+      ["«Am nächsten Morgen regnete es in Strömen.»","erz","Zeit und Wetter beschreibt die Erzählstimme."],
+      ["«Lass mich los!»","fig","Ein Ausruf im Streit."]]},
+    {id:"elemente", g:0, type:"match", title:"Die vier Elemente", q:"Was macht jedes Element im Hörspiel?",
+     th:{term:"Vier Elemente eines Hörspiels", text:"Ein Hörspiel hat vier Elemente. Die Erzählerin oder der Erzähler gibt Informationen zum Geschehen. In den Dialogen sprechen die Figuren. Ihre Sprechweise zeigt, wie sie sich fühlen. Geräusche helfen, sich den Schauplatz und das Geschehen vorzustellen. Die Musik macht eine Stimmung, zum Beispiel Bedrohung, Trauer oder Freude.", weak:"Musik ist nur zum Zuhören da.", strong:"Musik macht eine Stimmung, zum Beispiel unheimlich."},
+     pairs:[["Erzählerin oder Erzähler","gibt Informationen zum Geschehen"],["Dialoge","die Figuren sprechen miteinander"],["Geräusche","zeigen Schauplatz und Geschehen"],["Musik","macht Stimmung: Bedrohung, Trauer, Freude"]]},
+    {id:"audio4", g:1, type:"mc", title:"Audio 4: Der 13. Februar", q:"Hört den Anfang und beantwortet die Fragen.",
+     th:{term:"🎧 Der 13. Februar", text:"«Der 13. Februar» ist ein Originalhörspiel von Janine Lüttmann. Original heisst: Es wurde direkt als Hörspiel geschrieben, nicht nach einem Buch. Olli und Ben leben in einem Waisenhaus. " + LMVZ(4, "Der 13. Februar, Ausschnitt 1"), weak:"Wir hören nur einmal kurz rein.", strong:"Wir hören zweimal: zuerst das Ganze, dann die Details."},
+     qs:[
+      {q:"Was finden Olli und Ben am Fluss?", pic:"river", o:[["junge","Einen ohnmächtigen Jungen"],["hund","Einen Hund"],["schatz","Eine Schatzkiste"]], a:"junge", why:"Ein Junge ist aus dem Fluss gestiegen und ohnmächtig geworden."},
+      {q:"Zu wem bringen sie den Jungen?", pic:"house", o:[["alfi","Zu Alfi, der früher eine Art Arzt war"],["polizei","Zur Polizei"],["lehrer","Zum Lehrer im Waisenhaus"]], a:"alfi", why:"Sie legen den Jungen bei Alfi auf den Küchentisch."},
+      {q:"Wie heisst der Junge, sagt er?", pic:"people", o:[["eric","Eric"],["ben","Ben"],["olli","Olli"]], a:"eric", why:"Der Junge behauptet, er heisse Eric."},
+      {q:"Was passiert, weil Olli und Ben zu spät kommen?", pic:"calendar", o:[["putzen","Sie müssen zur Strafe den Lehrertrakt putzen."],["nichts","Nichts, niemand merkt es."],["essen","Sie bekommen kein Abendessen."]], a:"putzen", why:"Zur Strafe müssen sie im Waisenhaus putzen."}]},
+    {id:"reihe4", g:1, type:"order", title:"Was passiert zuerst?", q:"Bringt die Ereignisse aus Audio 4 in die richtige Reihenfolge.",
+     th:{term:"Der Anfang der Geschichte", text:"Hört Audio 4 nochmals, wenn ihr unsicher seid. Achtet auf den Fluss, auf Alfi und auf das Ende im Waisenhaus.", weak:"Die Reihenfolge ist egal.", strong:"Zuerst der Fluss, am Schluss die Strafe im Waisenhaus."},
+     items:[["1","Ein Junge steigt aus dem Fluss und wird ohnmächtig."],["2","Olli und Ben wollen am Ufer heimlich etwas essen."],["3","Ben rutscht die Böschung hinunter und findet den Jungen."],["4","Sie bringen den Jungen zu Alfi."],["5","Der Junge erwacht und sagt, er heisse Eric."],["6","Olli und Ben müssen zur Strafe putzen."]],
+     done:"Genau so! Und wer ist dieser Eric wirklich? Das erfahrt ihr in Audio 5."},
+    {id:"geraeusche", g:1, type:"match", title:"Audio 5: Geräusche", q:"Hört Audio 5. Was zeigt jedes Geräusch?",
+     th:{term:"🎧 Geräusche erzählen mit", text:"In der Nacht schleicht Olli zum Stall. Dort findet sie Erics Schlafplatz. Viele Geräusche helfen, sich vorzustellen, was Olli gerade tut. Es fühlt sich an, als wäre man selbst mitten im Geschehen. " + LMVZ(5, "Der 13. Februar, Ausschnitt 2"), weak:"Geräusche sind nur Lärm.", strong:"Die Geräusche zeigen, was Olli gerade tut."},
+     pairs:[["Schritte","Olli schleicht durch die Nacht"],["Zischen eines Streichholzes","Olli macht Licht"],["raschelndes Stroh","Erics Schlafplatz im Stall"],["Rascheln von Papier","Olli findet einen Zettel"]]},
+    {id:"audio5", g:1, type:"mc", title:"Audio 5: Was passiert?", q:"Beantwortet die Fragen zu Audio 5.",
+     th:{term:"Olli in der Nacht", text:"Olli hat im Waisenhaus am meisten Strafpunkte. Trotzdem schleicht sie in der Nacht hinaus. Was sie findet, lässt sie nicht mehr schlafen.", weak:"Olli schläft ruhig ein.", strong:"Olli stellt sich viele Fragen und kann nicht schlafen."},
+     qs:[
+      {q:"Wer hat am meisten Strafpunkte?", pic:"target", o:[["olli","Olli"],["ben","Ben"],["eric","Eric"]], a:"olli", why:"Olli hat die meisten Strafpunkte, schleicht aber trotzdem hinaus."},
+      {q:"Was steht auf dem Zettel bei Erics Schlafplatz?", pic:"scroll", o:[["name","Ollis Name"],["karte","Eine Schatzkarte"],["datum","Ein Rezept"]], a:"name", why:"Darum stellt sich Olli so viele Fragen."},
+      {q:"Wozu sind die Geräusche in diesem Ausschnitt gut?", pic:"music", o:[["vorst","Man kann sich besser vorstellen, was Olli tut."],["lang","Damit der Ausschnitt länger dauert."],["laut","Damit es lauter ist."]], a:"vorst", why:"Die Geräusche unterstützen, was die Erzählstimme und Olli sagen."}]},
+    {id:"audio6", g:2, type:"mc", title:"Audio 6: Krabat", q:"Hört den Ausschnitt und beantwortet die Fragen.",
+     th:{term:"🎧 Krabat", text:"Das Hörspiel «Krabat» beruht auf dem gleichnamigen Buch von Otfried Preussler. Krabat ist ein Junge, der von einer geheimnisvollen Mühle angezogen wird. Der Erzähler ist der erwachsene Krabat selbst: Er erzählt in der Ich-Form, was er damals erlebt hat. " + LMVZ(6, "Krabat, Ausschnitt 1"), weak:"Der Erzähler ist eine fremde Person.", strong:"Der erwachsene Krabat erzählt seine eigene Geschichte."},
+     qs:[
+      {q:"Was hört Krabat im Traum?", pic:"music", o:[["stimme","Eine Stimme, die ihn zu einer Mühle ruft"],["glocke","Eine Kirchenglocke"],["mutter","Seine Mutter, die ihn weckt"]], a:"stimme", why:"Die Stimme ruft ihn zur Mühle im Koselbruch."},
+      {q:"Wer sitzt im Traum auf einer Stange?", pic:"people", o:[["raben","Elf Raben"],["eulen","Drei Eulen"],["katzen","Zwei Katzen"]], a:"raben", why:"Die Raben fordern Krabat auf, der Stimme zu gehorchen."},
+      {q:"Wovor warnt der alte Mann?", pic:"hand", o:[["zauber","Bei der Mühle geschehen unheimliche Dinge, Zauberei ist im Spiel."],["wetter","Es kommt ein Gewitter."],["weg","Der Weg ist zu lang."]], a:"zauber", why:"Der alte Mann warnt vor Zauberei und Hexerei."},
+      {q:"Wie geht Krabat am Schluss zur Mühle?", pic:"target", o:[["zwang","Wie unter Zwang"],["lachend","Fröhlich pfeifend"],["nicht","Er geht gar nicht hin."]], a:"zwang", why:"Er geht in der Nacht zur Mühle, als ob ihn etwas zieht."}]},
+    {id:"sprache", g:2, type:"sort", title:"Erzähler oder Dialog?", q:"Was passt zum Erzähler, was zum Dialog?", cats:[["erz","📖 Erzähler (Krabat)"],["dia","💬 Dialog"]],
+     th:{term:"Zwei Arten zu sprechen", text:"Der Erzähler, also der erwachsene Krabat, erzählt in der Vergangenheit (Präteritum) und in der Ich-Form. Seine Sätze sind lang und vollständig, und er benutzt besondere, literarische Wörter. Im Dialog zwischen Krabat und dem alten Mann klingt es wie ein echtes Gespräch: unvollständige Sätze, Abbrüche, «Hm» und Wiederholungen. Dort steht alles in der Gegenwart (Präsens).", weak:"Erzähler und Dialog klingen gleich.", strong:"Der Erzähler spricht schön und vollständig, der Dialog klingt wie ein Gespräch."},
+     items:[
+      ["erzählt in der Vergangenheit (Präteritum)","erz","Zum Beispiel: Ich ging, ich hörte."],
+      ["erzählt in der Ich-Form","erz","Der erwachsene Krabat erzählt von sich."],
+      ["lange, vollständige Sätze","erz","Die Erzählrede ist sorgfältig formuliert."],
+      ["besondere, literarische Wörter","erz","So schreibt man in Büchern."],
+      ["unvollständige Sätze und Abbrüche","dia","So sprechen Menschen im Alltag."],
+      ["«Hm» und Wiederholungen","dia","Typisch für gesprochene Sprache."],
+      ["Gegenwart (Präsens)","dia","Die Figuren sprechen im Jetzt miteinander."]]},
+    {id:"musik", g:2, type:"mc", title:"Die Musik", q:"Hört nochmals auf die Musik.",
+     th:{term:"Musik macht Stimmung", text:"Musik kann eine Stimmung erzeugen: Bedrohung, Trauer oder Freude. In «Krabat» klingt die Musik unheimlich. Sie verstärkt die Warnung des alten Mannes, dass Krabat besser nicht zur Mühle gehen soll.", weak:"Die Musik ist bloss Hintergrund.", strong:"Die unheimliche Musik zeigt: Krabat ist vermutlich in Gefahr."},
+     qs:[
+      {q:"Welche Stimmung macht die Musik in «Krabat»?", pic:"music", o:[["unheim","Unheimlich"],["lustig","Lustig"],["feier","Feierlich und fröhlich"]], a:"unheim", why:"Sie passt zur Warnung vor der Mühle."},
+      {q:"Was zeigt die Musik den Zuhörenden?", pic:"target", o:[["gefahr","Krabat begibt sich vermutlich in Gefahr."],["essen","Krabat hat Hunger."],["ende","Das Hörspiel ist fertig."]], a:"gefahr", why:"Die Musik kündigt an, dass etwas Bedrohliches kommt."},
+      {q:"Welche Stimmungen kann Musik im Hörspiel machen?", pic:"people", o:[["alle","Bedrohung, Trauer oder Freude"],["nur","Nur Freude"],["keine","Gar keine"]], a:"alle", why:"Musik kann ganz verschiedene Gefühle wecken."}]},
+    {id:"schauplatz", g:3, type:"pick", title:"Euer Schauplatz", q:"Wählt einen Schauplatz für euren Erzähltext.",
+     th:{term:"Jetzt seid ihr die Erzählstimme", text:"Ihr schreibt einen kurzen Text für eine Erzählerin oder einen Erzähler. Er soll den Zuhörenden zeigen, wo wir sind und was dort los ist. Wählt einen Schauplatz und überlegt, welche Geräusche und welche Musik dazu passen.", weak:"Es war irgendwo.", strong:"Es war tiefe Nacht im alten Wald. Nur eine Eule rief."},
+     picks:[["wald","Ein dunkler Wald","tree"],["burg","Eine alte Burg","castle"],["schiff","Ein Schiff im Sturm","ship"],["dorf","Ein verschneites Dorf","snow"],["bahnhof","Ein Bahnhof","train"],["huette","Eine Berghütte","mountain"]],
+     wow:["Welche Geräusche und welche Musik passen zu eurem Schauplatz?","Man hört … Die Musik klingt …"]},
+    {id:"erztext", g:3, type:"product", title:"Erzähltext", q:"Schreibt euren Text für die Erzählstimme.",
+     th:{term:"Euer Erzähltext", text:"Schreibt vier bis sechs Sätze. Beschreibt den Schauplatz: Wo sind wir? Wie sieht es aus? Wie fühlt es sich an? Schreibt in der Vergangenheit, so wie ein Erzähler. Lest den Text danach mit passender Stimme vor.", weak:"Da war ein Wald.", strong:"Der Wald war still und dunkel. Nur der Wind rauschte in den hohen Tannen."},
+     titlePh:"z. B. Die Nacht im Wald", textLabel:"Euer Text für die Erzählerin oder den Erzähler", textPh:"Es war schon spät, als …\nMan hörte nur …"}
+  ],
+  badges:[
+    {n:"Erzähl-Profi", d:"Etappe «Wer erzählt?» als Meisterwerk", i:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10M9 8h5"/>'},
+    {n:"Nacht-Detektiv", d:"Etappe «Der 13. Februar» als Meisterwerk", i:'<path d="M15 4a8 8 0 1 0 5 13A7 7 0 0 1 15 4z"/>'},
+    {n:"Mühlen-Mutig", d:"Etappe «Krabat» als Meisterwerk", i:'<path d="M12 12l7-7M12 12l7 7M12 12l-7 7M12 12l-7-7"/><rect x="9" y="15" width="6" height="6"/>'},
+    {n:"Erzählstimme", d:"Alle 4 Etappen präsentiert", i:I.mic}],
+  lex:{
+    "Erzählerin":"Die Stimme im Hörspiel, die erzählt, was passiert, und keine Rolle im Gespräch spielt.",
+    "Erzählrede":"Was die Erzählerin oder der Erzähler sagt: Beschreibungen und Informationen.",
+    "Figurenrede":"Was die Figuren miteinander sprechen, also die Dialoge.",
+    "Originalhörspiel":"Ein Hörspiel, das direkt fürs Hören geschrieben wurde, nicht nach einem Buch.",
+    "Waisenhaus":"Ein Heim, in dem Kinder ohne Eltern wohnen.",
+    "ohnmächtig":"Bewusstlos: Man merkt nichts mehr von dem, was um einen herum geschieht.",
+    "Böschung":"Ein steiler Hang, zum Beispiel am Ufer eines Flusses.",
+    "Ich-Form":"Jemand erzählt von sich selbst: «Ich ging …»",
+    "Präteritum":"Eine Vergangenheitsform: ich ging, ich hörte, es war.",
+    "Präsens":"Die Gegenwart: ich gehe, ich höre, es ist.",
+    "Schauplatz":"Der Ort, an dem eine Geschichte spielt.",
+    "Stimmung":"Das Gefühl, das eine Szene weckt: unheimlich, traurig, fröhlich …"},
+  forms:{"Erzählerin":["Erzählerin","Erzähler","Erzählstimme"],"Erzählrede":["Erzählrede"],"Figurenrede":["Figurenrede"],"Originalhörspiel":["Originalhörspiel"],"Waisenhaus":["Waisenhaus"],"ohnmächtig":["ohnmächtig"],"Böschung":["Böschung"],"Ich-Form":["Ich-Form"],"Präteritum":["Präteritum"],"Präsens":["Präsens"],"Schauplatz":["Schauplatz"],"Stimmung":["Stimmung"]},
+  tips:["Achtet beim Zuhören darauf: Spricht gerade die Erzählstimme oder eine Figur?","Hört jeden Ausschnitt zweimal!","Unterstrichene Wörter kann man antippen!","Zieht mein Essen auf mich, es gibt Bonus-Sterne!"],
+  poses:{six7:"Es war einmal … sechs, sieben! 🤷", zen:"Ommm … ganz ruhig erzählt der Erzähler …", juggle:"Ich jongliere mit Buch, Mikrofon und Streichholz!", selfie:"Selfie vor der alten Mühle! #Gruselig"},
+  game:{title:"NACHT-GERÄUSCHE", how:"Dinge, die in der Nacht ein Geräusch machen, antippen = +1. Stille Dinge antippen = −1 Leben. Ein Geräusch verpasst = −1 Leben.",
+    items:[["🦉 Eule",1],["🐺 Wolf",1],["🚪 Knarrende Tür",1],["🌬️ Wind",1],["🐦‍⬛ Rabe",1],["⏰ Wecker",1],["🌧️ Regen",1],["🌙 Mond",0],["⭐ Stern",0],["🕯️ Kerze",0],["🖼️ Bild",0],["🌫️ Nebel",0]]}
 })
 };
 /* Richtige Antwort nicht immer an erster Stelle: feste, gemischte Reihenfolge (POSMIX), bei jedem Laden gleich */
@@ -372,6 +475,8 @@ html[data-hsp] .badge-pop{border-color:#E8B923!important; background:linear-grad
 html[data-hsp] .badge-pop small::before{content:"💿 "}
 @keyframes hspSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){html[data-hsp] .bdg.on{animation:none!important}}
+.rm-spinslow{animation:rmHspSpin 9s linear infinite}
+@keyframes rmHspSpin{to{transform:rotate(360deg)}}
 .rm-hsp-dance{animation:rmHspDance 1s ease-in-out infinite}
 .rm-hsp-dance2{animation:rmHspDance2 1.2s ease-in-out infinite}
 @keyframes rmHspDance{0%,100%{transform:rotate(-6deg) translateY(0)}25%{transform:rotate(0) translateY(-3px)}50%{transform:rotate(6deg) translateY(0)}75%{transform:rotate(0) translateY(-3px)}}

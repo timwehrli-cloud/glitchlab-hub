@@ -31,9 +31,15 @@ def hoerspiel_patch(page):
 
 HSP_PORTAL = '  {id:"hsp_tonstudio", live:true, n:"Auftakt: Im Tonstudio", y:"Deutsch · Spektakel fürs Ohr", d:"Wie entsteht ein Hörspiel? Wer spricht, wer coacht, wer schneidet? Am Schluss gestaltet ihr ein Hörspiel-Plakat.", c:"#F28C28", c2:"#4A1D00",\n   i:\'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M8 21h8"/>\'},\n  {id:"hsp_geschichte", live:true, n:"Alles beginnt mit einer guten Geschichte", y:"Deutsch · Audio 1", d:"Vom Buch zum Hörspiel: «Norde isch, wo obe isch» mit Paul und Mel. Am Schluss schreibt ihr eine Hörspiel-Kritik.", c:"#1FA3C7", c2:"#06364A",\n   i:\'<path d="M3 16h18l-3 4H6zM12 4v12M12 5l6 8h-6"/>\'},\n  {id:"hsp_skript", live:true, n:"Das Hörspielskript", y:"Deutsch · Audio 2", d:"Finn und Jola fahren Traktor: Regieanweisungen verstehen und ein eigenes Mini-Skript schreiben.", c:"#E0533A", c2:"#4A1208",\n   i:\'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M8 15h3M13 15h2"/>\'}'
 
+HSP_PORTAL_ERZ = """  {id:"hsp_erzaehler", live:true, n:"Erzählerinnen und Erzähler", y:"Deutsch · Audio 4–6", d:"Erzählrede und Figurenrede, Geräusche und Musik: «Der 13. Februar» und «Krabat». Am Schluss schreibt ihr einen eigenen Erzähltext.", c:"#7A5CC9", c2:"#24104F",
+   i:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10M9 8h5"/>'}"""
+
 def hoerspiel_portal(js):
-    # Die drei Deutsch-Module in der Modulliste von hub-portal.js (nach «ebenen»)
-    if "hsp_tonstudio" in js: return js
+    # Die Deutsch-Module in der Modulliste von hub-portal.js (nach «ebenen»)
+    if "hsp_tonstudio" in js:
+        if "hsp_erzaehler" in js: return js
+        a = js.index('{id:"hsp_skript"'); e = js.index("}", js.index("i:'", a)) + 1
+        return js[:e] + ",\n" + HSP_PORTAL_ERZ + js[e:]
     a = js.index('{id:"ebenen"'); e = js.index("\n];", a)
     return js[:e] + ",\n" + HSP_PORTAL + js[e:]
 

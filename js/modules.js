@@ -222,17 +222,18 @@
   const HSP_BADGES = {
     hsp_tonstudio: ["Hörspiel-Kenner", "Tonstudio-Profi", "Fachwort-Ass", "Studio-Star"],
     hsp_geschichte: ["Buch-Detektiv", "Zuhör-Profi", "Stimmen-Kenner", "Nordwärts!"],
-    hsp_skript: ["Skript-Kenner", "Traktor-Profi", "Regie-Talent", "Hörspiel-Autor"] };
+    hsp_skript: ["Skript-Kenner", "Traktor-Profi", "Regie-Talent", "Hörspiel-Autor"],
+    hsp_erzaehler: ["Erzähl-Profi", "Nacht-Detektiv", "Mühlen-Mutig", "Erzählstimme"] };
   if (window.GL_DATA && window.GL_DATA.BADGES) Object.entries(HSP_BADGES).forEach(([mod, ns]) => ns.forEach((n, k) => {
     if (!window.GL_DATA.BADGES.some(b => b.id === `${mod}_${k + 1}`)) window.GL_DATA.BADGES.push({ id: `${mod}_${k + 1}`, n, mod }); }));
   [["tonstudio", "Auftakt: Im Tonstudio", 45, "Wie entsteht ein Hörspiel? Wer spricht, wer coacht, wer schneidet? Ein Blick hinter die Kulissen."],
    ["geschichte", "Alles beginnt mit einer guten Geschichte", 70, "Vom Buch zum Hörspiel: «Norde isch, wo obe isch» mit Paul und Mel. Mit Audio 1 aus Deutsch Sechs."],
-   ["skript", "Das Hörspielskript", 90, "Regieanweisungen verstehen und selbst schreiben: Finn und Jola fahren Traktor. Mit Audio 2 aus Deutsch Sechs."]]
+   ["skript", "Das Hörspielskript", 90, "Regieanweisungen verstehen und selbst schreiben: Finn und Jola fahren Traktor. Mit Audio 2 aus Deutsch Sechs."],
+   ["erzaehler", "Erzählerinnen und Erzähler", 90, "Erzählrede und Figurenrede, Geräusche und Musik: «Der 13. Februar» und «Krabat». Mit Audio 4, 5 und 6 aus Deutsch Sechs."]]
     .forEach(([k, title, minutes, teaser]) => HSP({ id: "de-hsp-" + k, kind: "lab", lab: "hsp_" + k, title, minutes, teaser,
       activities: [{ id: "lab", title, maxStars: null }, { id: "alt", title: "Sterne aus der ersten Version (Etappen)", maxStars: null, legacy: true }] }));
   /* Noch in Arbeit: erscheinen als «Bald» */
-  [["erzaehler", "Erzählerinnen und Erzähler", "Erzählrede und Figurenrede, Geräusche und Musik: «Der 13. Februar» und «Krabat»."],
-   ["vertiefung", "Vertiefung: Wortschatz", "Regieanweisungen, lebendige Dialoge, Geräusche, Schauplatz und Stimmung."],
+  [["vertiefung", "Vertiefung: Wortschatz", "Regieanweisungen, lebendige Dialoge, Geräusche, Schauplatz und Stimmung."],
    ["abschluss", "Abschluss: Probegalopp", "Die vier Elemente eines Hörspiels wiederholen und den Probegalopp zu «Krabat» lösen."],
    ["wahl1", "Wahlmodul 1: Eine abenteuerliche Reise", "In der Gruppe ein realistisches Roadmovie-Hörspiel planen und schreiben."],
    ["wahl2", "Wahlmodul 2: Eine Burg voller Rätsel", "Ein fantastisches Hörspiel, das in den Räumen einer Rätselburg spielt."],
