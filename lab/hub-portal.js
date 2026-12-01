@@ -43,7 +43,9 @@ const MODULES = [
   {id:"hsp_geschichte", live:true, n:"Alles beginnt mit einer guten Geschichte", y:"Deutsch · Audio 1", d:"Vom Buch zum Hörspiel: «Norde isch, wo obe isch» mit Paul und Mel. Am Schluss schreibt ihr eine Hörspiel-Kritik.", c:"#1FA3C7", c2:"#06364A",
    i:'<path d="M3 16h18l-3 4H6zM12 4v12M12 5l6 8h-6"/>'},
   {id:"hsp_skript", live:true, n:"Das Hörspielskript", y:"Deutsch · Audio 2", d:"Finn und Jola fahren Traktor: Regieanweisungen verstehen und ein eigenes Mini-Skript schreiben.", c:"#E0533A", c2:"#4A1208",
-   i:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M8 15h3M13 15h2"/>'}
+   i:'<rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8 7h3M13 7h3M8 11h3M13 11h3M8 15h3M13 15h2"/>'},
+  {id:"meisterschaft", live:true, n:"Schweiz-Meisterschaft", y:"Repetition vor der Prüfung", d:"Das grosse Turnier über alle Module: Jahreszahlen, Kantone, Nachbarn und Politik. Im Finale schreibt ihr eigene Prüfungsfragen.", c:"#E3A300", c2:"#4A3300",
+   i:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>'}
 ];
 const COLS = ["#8B5CFF","#DD4646","#2E6BE6","#1F9D68","#E3A300","#FF4F8B","#00B3C7","#7B5CFF","#FF7A00","#3A1D7A"];
 const DIPCOL = ["#FF2BD6","#00E5FF","#FFC21A","#3CFF7A","#B79CFF","#FF7A00","#5B8CFF","#FF5D8F"];

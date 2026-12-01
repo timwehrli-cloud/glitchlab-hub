@@ -242,6 +242,22 @@
      NMG · Entdeckungsreise Schweiz: die 8 Module aus dem gLiTCh-Lab «NMG Schweiz»
      (Daten in js/glitch-data.js, Bilder dort unter LABART)
      --------------------------------------------------------------- */
+  /* Schweiz-Meisterschaft: Repetitions-Turnier über alle Schweiz-Module (lab/meisterschaft.js) */
+  if (window.GL_DATA && window.GL_DATA.LABMODS && !window.GL_DATA.LABMODS.some(m => m.id === "meisterschaft")) {
+    window.GL_DATA.LABMODS.push({ id: "meisterschaft", n: "Schweiz-Meisterschaft", y: "Repetition vor der Prüfung", c: "#E3A300", c2: "#4A3300", req: null,
+      d: "Das grosse Turnier über alle Module: Jahreszahlen, Kantone, Nachbarn und Politik. Im Finale schreibt ihr eigene Prüfungsfragen." });
+    ["Zeitreise-Champion", "Landkarten-Champion", "Politik-Champion", "Schweiz-Meister"].forEach((n, k) => {
+      if (window.GL_DATA.BADGES && !window.GL_DATA.BADGES.some(b => b.id === "meisterschaft_" + (k + 1))) window.GL_DATA.BADGES.push({ id: "meisterschaft_" + (k + 1), n, mod: "meisterschaft" }); });
+    window.GL_DATA.LABART = window.GL_DATA.LABART || {};
+    window.GL_DATA.LABART.meisterschaft = '<svg viewBox="0 0 120 60" shape-rendering="crispEdges" aria-hidden="true">'
+      + '<rect x="0" y="50" width="120" height="10" fill="#2E7D32"/><rect x="0" y="50" width="120" height="2" fill="#3CC48A"/>'
+      + '<rect x="40" y="38" width="16" height="12" fill="#C9CDE6"/><rect x="56" y="32" width="16" height="18" fill="#FFC21A"/><rect x="72" y="42" width="16" height="8" fill="#E8A86B"/>'
+      + '<g class="ma-bob"><rect x="58" y="10" width="12" height="2" fill="#FFE066"/><rect x="58" y="12" width="12" height="8" fill="#FFC21A"/><rect x="55" y="12" width="3" height="5" fill="#FFC21A"/><rect x="70" y="12" width="3" height="5" fill="#FFC21A"/><rect x="62" y="20" width="4" height="5" fill="#C98A00"/><rect x="59" y="25" width="10" height="3" fill="#C98A00"/><rect x="60" y="13" width="2" height="4" fill="#FFF6C8"/></g>'
+      + '<g class="ma-bob" style="animation-delay:.4s"><rect x="10" y="10" width="14" height="14" fill="#D52B1E"/><rect x="16" y="13" width="2" height="8" fill="#fff"/><rect x="13" y="16" width="8" height="2" fill="#fff"/><rect x="9" y="10" width="1" height="40" fill="#C9CDE6"/></g>'
+      + '<g class="ma-bob" style="animation-delay:.2s"><rect x="98" y="12" width="12" height="9" fill="#fff"/><rect x="100" y="14" width="3" height="2" fill="#14062E"/><rect x="104" y="14" width="4" height="2" fill="#14062E"/><rect x="100" y="17" width="8" height="2" fill="#D52B1E"/></g>'
+      + '<rect x="30" y="4" width="2" height="2" fill="#FFC21A"/><rect x="86" y="6" width="2" height="2" fill="#FF2BD6"/><rect x="46" y="16" width="2" height="2" fill="#00E5FF"/><rect x="92" y="28" width="2" height="2" fill="#FFC21A"/>'
+      + '</svg>';
+  }
   ((window.GL_DATA && window.GL_DATA.LABMODS) || []).forEach(m => H.registerModule({
     id: "lab-" + m.id, lab: m.id, subject: "nmg", theme: "nmg-schweiz", kind: "lab", title: m.n,
     teaser: m.d, sub: m.y, minutes: 90, color: m.c, color2: m.c2,

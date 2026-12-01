@@ -166,7 +166,16 @@
         + `<circle cx="80" cy="28" r="5" fill="#1C2A3E"/><rect x="74" y="33" width="12" height="5" rx="2" fill="#1C2A3E"/><path d="M75 27c0-6 10-6 10 0" stroke="#3A4A66" stroke-width="1.4" fill="none"/>`
         + `<g class="rm-twinkle"><rect x="60" y="16" width="2" height="2" fill="#3CFF7A"/><rect x="98" y="16" width="2" height="2" fill="#FF3B30"/></g>`
         + `<rect x="66" y="2" width="28" height="6" rx="1" fill="#2A0A0A"/><g class="rm-glowpulse"><rect x="67" y="3" width="26" height="4" rx=".8" fill="#FF3B30"/></g><text x="80" y="6.4" font-size="3.4" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">ON AIR</text>`,
-      done: () => myBadges().has("hsp_tonstudio_4") }
+      done: () => myBadges().has("hsp_tonstudio_4") },
+    { id: "bg_stadion", n: "Meisterschafts-Stadion", ic: "🏆", wand: ["#0B1430", "#1E2A5C"], boden: ["#2E8B3E", "#26763A", "#1E6030"], reqTxt: "«Schweiz-Meisterschaft»: alle 4 Etappen präsentieren",
+      svg: [0, 1, 2].map(r => `<rect x="0" y="${30 + r * 7}" width="160" height="7" fill="${["#2A3570", "#24306A", "#1E2A5C"][r]}"/>` + Array.from({ length: 27 }, (_, k) => `<circle cx="${3 + k * 6 + (r % 2) * 3}" cy="${32.5 + r * 7}" r="1.8" fill="${["#D52B1E", "#FBF7EF", "#FFC21A", "#E8A86B", "#7FB2FF"][(k * 7 + r * 3) % 5]}"/>`).join("")).join("")
+        + [0, 1, 2, 3, 4, 5].map(k => `<g class="pb-float" style="animation-delay:${k * .4}s"><rect x="${12 + k * 26}" y="22" width="0.6" height="9" fill="#C9CDE6"/><rect x="${12.6 + k * 26}" y="22" width="6" height="4" fill="${k % 2 ? "#FBF7EF" : "#D52B1E"}"/></g>`).join("")
+        + `<rect x="58" y="4" width="44" height="22" rx="2" fill="#14062E" stroke="#5E6676" stroke-width="1"/><rect x="62" y="8" width="10" height="10" fill="#D52B1E"/><rect x="66" y="9.5" width="2" height="7" fill="#fff"/><rect x="63.5" y="12" width="7" height="2" fill="#fff"/>`
+        + `<g class="pb-blink"><rect x="77" y="9" width="2" height="9" fill="#FFC21A"/><rect x="83" y="11" width="2" height="2" fill="#FFC21A"/><rect x="83" y="15" width="2" height="2" fill="#FFC21A"/><rect x="89" y="9" width="7" height="2" fill="#FFC21A"/><rect x="94" y="9" width="2" height="9" fill="#FFC21A"/><rect x="89" y="16" width="7" height="2" fill="#FFC21A"/></g>`
+        + `<g class="pb-pulse"><path d="M10 0L24 28H0z" fill="#FFF6C8" opacity=".12"/><path d="M150 0L160 28H136z" fill="#FFF6C8" opacity=".12"/></g>`
+        + [[6, 4], [30, 10], [46, 3], [112, 6], [130, 12], [152, 3]].map(([x, y], k) => `<g class="pb-tw" style="animation-delay:${k * .4}s"><rect x="${x}" y="${y}" width="1.4" height="1.4" fill="#FFC21A"/></g>`).join("")
+        + Array.from({ length: 10 }, (_, k) => `<g class="pb-fall" style="animation-delay:${(k * .7) % 6}s">${`<rect x="${(k * 17) % 158}" y="0" width="1.6" height="1.6" fill="${["#D52B1E", "#FBF7EF", "#FFC21A"][k % 3]}"/>`}</g>`).join(""),
+      done: () => myBadges().has("meisterschaft_4") }
   ];
 
   /* ---------- Zusätzliche Zimmer-Gegenstände für Module, die bisher wenig gaben (Zimmer 160 × 100) ---------- */
@@ -378,6 +387,42 @@
   const HSP_EMOTE = { id: "he_hsp", mod: "hsp_skript", dip: 4, n: "Mikro-Drop", d: "gLiTCh hält eine Rede, lässt das Mikrofon fallen und jubelt. Applaus!", ic: "🎤", text: "Mic drop!", anim: "jubeln", farben: ["#F28C28", "#FF3B30"] };
   const HSP_SKIN = { id: "hs_hsp", mod: "hsp_skript", n: "Studio-Orange", base: "#F28C28" };
   if (window.GLGlitch && GLGlitch.addSkins) GLGlitch.addSkins([{ id: HSP_SKIN.id, n: HSP_SKIN.n, base: HSP_SKIN.base }]);
+  /* ---------- NMG · Schweiz-Meisterschaft: Stadion-Hintergrund, Pokal und Fan-Sachen, Skins und Emote ----------
+     Frei durch die Diplome «meisterschaft_1» bis «_4»; «alle Diplome» = Turnier mit allen Sternen gewonnen. */
+  const MS_DIP = ["Zeitreise-Champion", "Landkarten-Champion", "Politik-Champion", "Schweiz-Meister"];
+  const msAll = () => [1, 2, 3, 4].every(k => myBadges().has(`meisterschaft_${k}`));
+  const msTxt = k => k ? `Diplom «${MS_DIP[k - 1]}» (Schweiz-Meisterschaft)` : "«Schweiz-Meisterschaft» mit allen Sternen gewinnen (alle 4 Diplome)";
+  const MS_ROOM = [
+    { id: "hr_ms_wimpel", dip: 1, slot: "decke", n: "Wimpelkette", box: [24, 0, 112, 24],
+      svg: `<path d="M26 4 Q80 16 134 4" stroke="#5E4A2A" stroke-width=".8" fill="none"/>`
+        + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => { const x = 30 + k * 12, y = 5 + Math.sin(k / 8 * Math.PI) * 6.5, c = ["#D52B1E", "#FBF7EF", "#2E6BE6", "#FFC21A", "#1F9D68", "#D52B1E", "#FBF7EF", "#E3A300", "#D52B1E"][k];
+          return `<g class="rm-sway" style="transform-origin:${x + 4}px ${y}px;animation-delay:-${k * .3}s"><path d="M${x} ${y}h9l-4.5 11z" fill="${c}" stroke="#2A1C10" stroke-width=".4"/></g>`; }).join("") },
+    { id: "hr_ms_medaillen", dip: 2, slot: "wand", n: "Medaillen-Brett", box: [4, 18, 32, 40],
+      svg: `<rect x="5" y="22" width="30" height="5" rx="1" fill="#8B5A2B"/>`
+        + [[10, "#C9CDE6", "#7A8AB0"], [20, "#FFC21A", "#C98A00"], [30, "#E8A86B", "#A8743A"]].map(([x, c, d], k) => `<g class="rm-sway" style="transform-origin:${x}px 26px;animation-delay:-${k * .7}s"><path d="M${x - 3} 26l3 14 3-14z" fill="${k === 1 ? "#D52B1E" : "#2E6BE6"}"/><circle cx="${x}" cy="${44 + (k === 1 ? 2 : 0)}" r="${k === 1 ? 6 : 5}" fill="${c}" stroke="${d}" stroke-width="1"/><path d="M${x - 1.6} ${44 + (k === 1 ? 2 : 0)}h3.2M${x} ${42.4 + (k === 1 ? 2 : 0)}v3.2" stroke="${d}" stroke-width="1"/></g>`).join("")
+        + `<g class="rm-twinkle"><path d="M17 40l1 1M24 48l1 1" stroke="#fff" stroke-width=".8"/></g>` },
+    { id: "hr_ms_rasen", dip: 3, slot: "teppich", n: "Rasen-Teppich", box: [44, 82, 72, 14],
+      svg: `<rect x="46" y="84" width="68" height="10" rx="1.5" fill="#2E8B3E"/>` + [0, 1, 2, 3, 4, 5].map(k => `<rect x="${46 + k * 11.3}" y="84" width="5.6" height="10" fill="#3CA34E"/>`).join("")
+        + `<rect x="46.6" y="84.6" width="66.8" height="8.8" rx="1" fill="none" stroke="#F4F7EE" stroke-width=".7"/><path d="M80 84.6v8.8" stroke="#F4F7EE" stroke-width=".7"/><circle cx="80" cy="89" r="2.6" fill="none" stroke="#F4F7EE" stroke-width=".7"/>` },
+    { id: "hr_ms_pokal", dip: 4, slot: "deko", n: "Meister-Pokal", box: [94, 46, 28, 46],
+      svg: `<rect x="99" y="84" width="18" height="7" rx="1" fill="#5A3A1E"/><rect x="101" y="82" width="14" height="3" fill="#8B5A2B"/><rect x="105" y="72" width="6" height="10" fill="#C98A00"/>`
+        + `<g class="rm-bob"><path d="M99 52h18v8a9 9 0 0 1-18 0z" fill="#FFC21A" stroke="#C98A00" stroke-width="1"/><path d="M99 54h-4a4 4 0 0 0 4 6M117 54h4a4 4 0 0 1-4 6" stroke="#FFC21A" stroke-width="1.6" fill="none"/><rect x="101" y="54" width="2" height="7" fill="#FFF3B0"/>`
+        + `<rect x="104" y="56" width="8" height="8" fill="#D52B1E"/><rect x="107" y="57.4" width="2" height="5.2" fill="#fff"/><rect x="105.4" y="59" width="5.2" height="2" fill="#fff"/></g>`
+        + `<g class="rm-twinkle"><path d="M96 48l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM121 62l.8 1.6 1.6.8-1.6.8-.8 1.6-.8-1.6-1.6-.8 1.6-.8z" fill="#FFF3B0"/></g>` },
+    { id: "hr_ms_podest", slot: "links", n: "Siegerpodest", box: [2, 50, 46, 42],
+      svg: `<rect x="4" y="74" width="14" height="18" fill="#C9CDE6" stroke="#2A2A33" stroke-width=".8"/><rect x="18" y="66" width="14" height="26" fill="#FFC21A" stroke="#2A2A33" stroke-width=".8"/><rect x="32" y="78" width="14" height="14" fill="#E8A86B" stroke="#2A2A33" stroke-width=".8"/>`
+        + `<rect x="10" y="80" width="2" height="6" fill="#2A2A33"/><path d="M23 71h3v12M36 82h4l-4 5h4" stroke="#2A2A33" stroke-width="1.4" fill="none"/><path d="M8 82h4v3h-4v3h4" stroke="#2A2A33" stroke-width="0" fill="none"/>`
+        + `<g class="rm-bob"><path d="M21 58h8v4a4 4 0 0 1-8 0z" fill="#FFC21A" stroke="#C98A00" stroke-width=".8"/><rect x="24" y="66" width="2" height="0" fill="#C98A00"/></g>`
+        + `<g class="rm-twinkle">${[[8, 60, "#FF2BD6"], [40, 62, "#00E5FF"], [14, 54, "#FFC21A"], [36, 54, "#D52B1E"]].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="2" height="2" fill="${c}"/>`).join("")}</g>` },
+    { id: "hr_ms_tafel", slot: "rechts", n: "Turnier-Anzeigetafel", box: [116, 30, 42, 62],
+      svg: `<rect x="134" y="62" width="3" height="30" fill="#5E6676"/><rect x="146" y="62" width="3" height="30" fill="#5E6676"/>`
+        + `<rect x="120" y="32" width="36" height="32" rx="2" fill="#14062E" stroke="#3A3A44" stroke-width="1.4"/><rect x="124" y="36" width="10" height="10" fill="#D52B1E"/><rect x="128" y="38" width="2" height="6" fill="#fff"/><rect x="126" y="40" width="6" height="2" fill="#fff"/>`
+        + `<g class="rm-blink"><rect x="139" y="37" width="2" height="8" fill="#FFC21A"/><rect x="144" y="40" width="2" height="2" fill="#FFC21A"/><rect x="144" y="43" width="2" height="2" fill="#FFC21A"/><rect x="149" y="37" width="5" height="2" fill="#FFC21A"/><rect x="152" y="37" width="2" height="8" fill="#FFC21A"/><rect x="149" y="43" width="5" height="2" fill="#FFC21A"/></g>`
+        + `<g class="rm-twinkle">${[0, 1, 2, 3, 4, 5, 6].map(k => `<circle cx="${125 + k * 4.4}" cy="${55}" r="1.2" fill="${k % 2 ? "#00E5FF" : "#FF2BD6"}"/>`).join("")}</g>` }
+  ];
+  const MS_EMOTE = { id: "he_ms", dip: 4, n: "Pokal-Jubel", d: "gLiTCh stemmt den Meister-Pokal in die Höhe, und Konfetti in Rot und Weiss regnet herab.", ic: "🏆", text: "Schweiz-Meister!", anim: "jubeln", farben: ["#FFC21A", "#D52B1E", "#FBF7EF"] };
+  const MS_SKINS = [{ id: "hs_ms_rot", dip: 1, n: "Schweizer Rot", base: "#D52B1E", fx: "shine" }, { id: "hs_ms_gold", n: "Meister-Gold", base: "#E3A300", fx: "sparkle" }];
+  if (window.GLGlitch && GLGlitch.addSkins) GLGlitch.addSkins(MS_SKINS.map(k => ({ id: k.id, n: k.n, base: k.base, fx: k.fx })));
   /* Galerie im Rahmen: openApp() der Galerie abfangen und den Start der App merken */
   function hookGallery(fr) {
     try {
@@ -431,6 +476,14 @@
       out.emotes.push({ id: e.id, badge: "hb:" + e.id, mod: "Spektakel fürs Ohr", reqTxt: req, n: e.n, d: e.d, ic: e.ic, text: e.text, anim: e.anim, farben: e.farben }); }
     { const k = HSP_SKIN, sh = window.GLGlitch ? GLGlitch.shades(k.base) : {}; if (lp || hspAll(k.mod)) earned.push("hb:" + k.id);
       out.skins.push({ id: k.id, badge: "hb:" + k.id, mod: "Spektakel fürs Ohr", n: k.n, base: k.base, light: sh.light, dark: sh.dark, hi: sh.hi, reqTxt: hspTxt(k.mod) }); }
+    /* Schweiz-Meisterschaft */
+    MS_ROOM.forEach(x => { const badge = x.dip ? `meisterschaft_${x.dip}` : "hb:" + x.id;
+      if (lp || (x.dip ? myBadges().has(badge) : msAll())) earned.push(badge);
+      out.room.push({ id: x.id, slot: x.slot, n: x.n, box: x.box, svg: x.svg, badge, mod: "Schweiz-Meisterschaft", reqTxt: msTxt(x.dip) }); });
+    { const e = MS_EMOTE; if (lp || myBadges().has(`meisterschaft_${e.dip}`)) earned.push("hb:" + e.id);
+      out.emotes.push({ id: e.id, badge: "hb:" + e.id, mod: "Schweiz-Meisterschaft", reqTxt: msTxt(e.dip), n: e.n, d: e.d, ic: e.ic, text: e.text, anim: e.anim, farben: e.farben }); }
+    MS_SKINS.forEach(k => { const sh = window.GLGlitch ? GLGlitch.shades(k.base) : {}; if (lp || (k.dip ? myBadges().has(`meisterschaft_${k.dip}`) : msAll())) earned.push("hb:" + k.id);
+      out.skins.push({ id: k.id, badge: "hb:" + k.id, mod: "Schweiz-Meisterschaft", n: k.n, base: k.base, fx: k.fx, light: sh.light, dark: sh.dark, hi: sh.hi, reqTxt: msTxt(k.dip) }); });
     return { custom: out, earned };
   };
   if (window.GLGlitch && GLGlitch.addSkins) GLGlitch.addSkins(GAME_REW.map(g => ({ id: "hs_" + g.mod.slice(3), n: g.skin.n, base: g.skin.base })));
