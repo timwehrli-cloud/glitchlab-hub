@@ -291,11 +291,11 @@
         <section class="card set-sec"><h2><span aria-hidden="true">🗣️</span> gLiTChs Stimme</h2>
           ${GL2.voice && GL2.voice.ok ? `
           <div class="set-row"><span><b>Wann spricht gLiTCh laut?</b><small>«Beim Antippen»: nur wenn du etwas machst. Nachrichten der Lehrperson liest er immer vor.</small></span>${seg("voice", [["immer", "Immer"], ["tippen", "Beim Antippen"], ["aus", "Aus"]])}</div>
-          <div class="set-row"><span><b>Klang</b></span>${seg("voiceClang", [["roboter", "🤖 Roboter"], ["normal", "Normal"], ["hell", "Hell"]])}</div>
+          <div class="set-row"><span><b>Klang</b></span>${seg("voiceClang", [["roboter", "🤖 Roboter"], ["tief", "🤖 Roboter tief"], ["natuerlich", "🙂 Natürlich"]])}</div>
           <div class="set-row"><span><b>Tempo</b></span>${seg("voiceTempo", [["langsam", "Langsam"], ["normal", "Normal"], ["schnell", "Schnell"]])}</div>
-          ${voiceList.length > 1 ? `<label class="set-row" for="voiceSel"><span><b>Stimme</b><small>Stimmen, die auf diesem Gerät installiert sind</small></span>
+          ${P.voiceClang === "natuerlich" && voiceList.length > 1 ? `<label class="set-row" for="voiceSel"><span><b>Stimme</b><small>Stimmen, die auf diesem Gerät installiert sind</small></span>
             <select id="voiceSel" class="sel"><option value="">Automatisch${curVoice ? ` (${esc(curVoice.name)})` : ""}</option>${voiceList.map(v => `<option value="${esc(v.name)}"${P.voiceName === v.name ? " selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label>` : ""}
-          ${voiceList.length ? "" : `<p class="hint">Auf diesem Gerät ist keine deutsche Stimme installiert. Auf dem iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch.</p>`}
+          ${P.voiceClang !== "natuerlich" || voiceList.length ? "" : `<p class="hint">Auf diesem Gerät ist keine deutsche Stimme installiert. Auf dem iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch.</p>`}
           <div class="row"><button type="button" class="btn small primary" data-try="voice">▶ Stimme anhören</button></div>`
           : `<p class="hint">Dieser Browser kann leider nicht sprechen. Auf dem iPad mit Safari geht es.</p>`}
         </section>

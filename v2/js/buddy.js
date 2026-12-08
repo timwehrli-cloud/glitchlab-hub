@@ -46,7 +46,7 @@
     B.say.classList.toggle("sticky", !!(actions && actions.length) && !ms);
     paint(mood); hop();
     const spoken = GL2.voice && GL2.voice.speak(text, why, [B.g.querySelector(".glitch")]);
-    if (ms) B.timer = setTimeout(function later() { if (spoken && window.speechSynthesis && speechSynthesis.speaking) { B.timer = setTimeout(later, 800); return; } hide(); }, ms + Math.min(4000, text.length * 25));
+    if (ms) B.timer = setTimeout(function later() { if (spoken && GL2.voice.isSpeaking()) { B.timer = setTimeout(later, 800); return; } hide(); }, ms + Math.min(4000, text.length * 25));
   }
   function hide() { clearTimeout(B.timer); if (B.say) B.say.hidden = true; if (B.mood !== "sleep") paint("happy"); }
   function hush() { hide(); if (GL2.voice) GL2.voice.hush(); }

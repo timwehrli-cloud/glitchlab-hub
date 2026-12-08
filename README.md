@@ -225,3 +225,5 @@ Sie benutzt **dieselbe Datenbank** wie 1.0: Klassencode, Bild-Passwort, Sterne, 
 - **Fächer:** Themen sind sichtbar, die Module folgen im nächsten Schritt (bis dahin in 1.0).
 
 Belohnungs-Regeln und Bilder kommen automatisch aus 1.0. Nach Änderungen an 1.0: `python3 tools/build_v2.py`.
+
+**gLiTChs Stimme (2.0):** Standard ist eine Roboterstimme, die im Browser erzeugt wird (eSpeak über meSpeak, GPL-Lizenz, Datei `v2/vendor/robo-voice.js`), mit Roboter-Effekt. In den Einstellungen gibt es auch «Natürlich» (Stimme des Geräts).
