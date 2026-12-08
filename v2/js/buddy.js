@@ -8,16 +8,9 @@
   const GL2 = window.GL2, G = window.GLGlitch, { esc } = GL2;
   const TALK = { viel: 30000, normal: 75000, wenig: 0 };
   /* k = Schlüssel der Aufnahme in js/glitch-text.js */
-  const IDLE = [
-    { k: "idle1", t: "Psst … ich bin immer da, wenn du mich brauchst." },
-    { k: "idle2", t: "Tipp mich lange an, dann zeige ich dir ein Emote!" },
-    { k: "idle3", t: "Streichel mich mal, das kitzelt so schön." },
-    { k: "idle4", t: "In meinem Zimmer kannst du mich anziehen. 👕" },
-    { k: "idle5", t: "Jeder Stern bringt dich dem nächsten Level näher. ⭐" },
-    { k: "idle6", t: "Kleine Pause? Kurz strecken, dann weiter!" },
-    { k: "idle7", t: "Pixel-Power! 💜" }
-  ];
-  const PET = [{ k: "pet1", t: "Hihi, das kitzelt! 💜" }, { k: "pet2", t: "Mehr! Mehr streicheln!" }, { k: "pet3", t: "Prrr … ich schnurre wie ein Computer." }];
+  const SAYT = k => (window.GL2_SAY || {})[k] || "";
+  const IDLE = ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6", "idle7", "idle8", "idle9"].map(k => ({ k, get t() { return SAYT(k); } }));
+  const PET = ["pet1", "pet2", "pet3"].map(k => ({ k, get t() { return SAYT(k); } }));
   const B = { el: null, g: null, say: null, timer: null, idleT: null, sleepT: null, mood: "happy", hidden: false, busy: false, tipN: 0, lastTouch: Date.now(), pinned: false };
 
   const svg = mood => G.svg(mood, "#8B5CFF", { outfit: GL2.outfit(), lp: GL2.isLP() });

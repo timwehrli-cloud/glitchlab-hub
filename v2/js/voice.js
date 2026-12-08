@@ -146,12 +146,16 @@
     const c = audio(); if (!c) throw new Error("kein Audio");
     const buf = await clipBuf(c, url);
     if (cur !== my) return;
-    const t0 = c.currentTime + .1;
-    /* kurzer Signalton: «Bling» wie bei einem Bordcomputer */
-    const bo = c.createOscillator(), bg = c.createGain(); bo.type = "sine";
-    bo.frequency.setValueAtTime(1046, c.currentTime); bo.frequency.exponentialRampToValueAtTime(1568, c.currentTime + .07);
-    bg.gain.setValueAtTime(0, c.currentTime); bg.gain.linearRampToValueAtTime(.045, c.currentTime + .01); bg.gain.exponentialRampToValueAtTime(.0005, c.currentTime + .09);
-    bo.connect(bg); bg.connect(c.destination); bo.start(); bo.stop(c.currentTime + .1);
+    /* kleine Roboter-Piepser vor dem Sprechen (jedes Mal etwas anders) */
+    const n = 2 + Math.floor(Math.random() * 3), beep = .055, now = c.currentTime + .02;
+    const blp = c.createBiquadFilter(); blp.type = "lowpass"; blp.frequency.value = 2600; blp.connect(c.destination);
+    for (let i = 0; i < n; i++) {
+      const o = c.createOscillator(), g = c.createGain(), st = now + i * beep, f = 700 + Math.random() * 1300;
+      o.type = i % 2 ? "square" : "triangle"; o.frequency.setValueAtTime(f, st); o.frequency.exponentialRampToValueAtTime(f * (Math.random() < .5 ? 1.5 : .7), st + beep * .9);
+      g.gain.setValueAtTime(0, st); g.gain.linearRampToValueAtTime(.03, st + .006); g.gain.exponentialRampToValueAtTime(.0005, st + beep * .95);
+      o.connect(g); g.connect(blp); o.start(st); o.stop(st + beep);
+    }
+    const t0 = now + n * beep + .06;
     /* Stimme: Klang formen → trocken + feiner Doppel-Effekt (Chorus) + wenig Hall → Kompressor → Analyse */
     const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = (TEMPO[GL2.prefs.voiceTempo] || TEMPO.normal)[2];
     const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 110;
@@ -178,7 +182,7 @@
       my.stop = () => { try { src.stop(); } catch (e) { /* schon fertig */ } lfos.forEach(l => { try { l.stop(); } catch (e) { /* egal */ } }); };
       src.onended = () => { lfos.forEach(l => { try { l.stop(); } catch (e) { /* egal */ } }); if (cur === my) stopTalk(); done(); };
       src.start(t0);
-      setTimeout(() => { if (cur === my) startTalk(els, level); }, 100);
+      setTimeout(() => { if (cur === my) startTalk(els, level); }, Math.max(0, (t0 - c.currentTime) * 1000));
     });
   }
 

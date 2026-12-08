@@ -224,7 +224,7 @@
     GL2.bindTop(); bindStage(); bindLocker();
     $("[data-levels]").onclick = levelsSheet;
     const n = NEW.wd.size + NEW.rm.size;
-    setTimeout(() => roomSay(n ? `Juhu, ${n} neue ${n === 1 ? "Sache" : "Sachen"} für mich! Schau mal bei «NEU».` : `Willkommen in meinem Zimmer, ${S.me.student.first_name}!`, n ? "love" : "happy", n ? "room_new" : "room_welcome"), 350);
+    setTimeout(() => roomSay(n ? `Juhu, ${n} neue ${n === 1 ? "Sache" : "Sachen"} für mich! Schau mal bei «NEU».` : `Willkommen in meinem Zimmer, ${S.me.student.first_name}! Entschuldige die Unordnung. Roboter räumen nie auf.`, n ? "love" : "happy", n ? "room_new" : "room_welcome"), 350);
   };
 
   /* ---------- Alle Level ---------- */

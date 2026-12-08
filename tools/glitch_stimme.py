@@ -8,13 +8,15 @@ import hashlib, json, os, re, subprocess, urllib.request, wave
 SRC = "v2/js/glitch-text.js"; OUT = "v2/voice"
 MODEL = os.environ.get("GL_MODEL", "de_DE-thorsten-high")
 BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/high/"
-LENGTH = 1.08     # etwas ruhiger sprechen
-DEEPER = 0.94     # Tonhöhe leicht senken (1 = unverändert)
-SPEAK_V = 1       # erhöhen, wenn alle Aufnahmen neu gemacht werden sollen
+LENGTH = 1.0      # normales Tempo
+NOISE = 0.8       # lebendigere Betonung (Standard 0.667)
+NOISE_W = 1.0     # lebendigerer Sprechrhythmus (Standard 0.8)
+DEEPER = 0.97     # Tonhöhe ganz leicht senken (1 = unverändert)
+SPEAK_V = 2       # erhöhen, wenn alle Aufnahmen neu gemacht werden sollen
 
 s = open(SRC, encoding="utf-8").read()
 lines = json.loads(s[s.index("{", s.index("GL2_SAY")):s.rindex("}") + 1])
-SAY = {"glitchlab": "Glitsch-Läb", "glitsch": "Glitsch", "teamwork": "Tiemwörk", "team": "Tiem", "computer": "Kompjuter", "emote": "Imout", "pixel": "Pixel", "level": "Lewel"}
+SAY = {"glitchlab": "Glitsch-Läb", "biep": "Biiep", "bup": "Buup", "standby": "Stendbei", "update": "Apdeit", "model": "Model", "glitsch": "Glitsch", "teamwork": "Tiemwörk", "team": "Tiem", "computer": "Kompjuter", "emote": "Imout", "pixel": "Pixel", "level": "Lewel"}
 def spoken(t):
     for a, b in SAY.items():
         t = re.sub(r"\b" + a + r"\b", lambda m: b if m.group(0)[0].isupper() else b.lower(), t, flags=re.I)
@@ -35,9 +37,9 @@ if todo:
         with wave.open(path, "wb") as wf:
             try:
                 from piper import SynthesisConfig
-                voice.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=LENGTH))
+                voice.synthesize_wav(text, wf, syn_config=SynthesisConfig(length_scale=LENGTH, noise_scale=NOISE, noise_w_scale=NOISE_W))
             except ImportError:
-                voice.synthesize(text, wf, length_scale=LENGTH)
+                voice.synthesize(text, wf, length_scale=LENGTH, noise_scale=NOISE, noise_w=NOISE_W)
         with wave.open(path) as wf: return wf.getframerate()
     for k, t in todo.items():
         h = hashlib.sha1((t + str(SPEAK_V)).encode()).hexdigest()[:6]

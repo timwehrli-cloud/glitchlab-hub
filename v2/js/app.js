@@ -128,7 +128,7 @@
       if (!res) return;
       S.token = res.token; store.set("glhub.token", S.token); store.set("glhub.loginAt", Date.now());
       await GL2.loadMe(); go({ name: "home" });
-      setTimeout(() => GL2.buddy.say(`Willkommen in Glitchlab 2.0, ${kid.first_name}! Ich bin ab jetzt immer bei dir.`, "love", 5000, null, "tap", "welcome"), 500);
+      setTimeout(() => GL2.buddy.say(`Systeme hochgefahren! Willkommen in Glitchlab 2.0, ${kid.first_name}! Ich bin ab jetzt immer bei dir. Wie ein Schatten, nur mit mehr Pixeln.`, "love", 5000, null, "tap", "welcome"), 500);
       GL2.loadLib().catch(() => {});
     });
   }
@@ -322,10 +322,10 @@
     GL2.bindTop();
     $$("[data-pref]").forEach(b => b.onclick = () => { GL2.setPref(b.dataset.pref, b.dataset.val); if (b.dataset.pref === "talk") GL2.buddy.schedule(); viewSettings(); if (b.dataset.pref === "size") GL2.buddy.say("So gross bin ich jetzt!", "cool", 2000, null, "tap", "size"); if (b.dataset.pref === "voiceClang" || b.dataset.pref === "voiceTempo") GL2.buddy.say("So klinge ich jetzt.", "wink", 2500, null, "tap", "voice_klang"); if (b.dataset.pref === "voice" && b.dataset.val === "aus") GL2.voice.hush(); });
     $$("[data-tog]").forEach(c => c.onchange = () => GL2.setPref(c.dataset.tog, c.checked));
-    $("[data-try=say]").onclick = () => GL2.buddy.say("Hallo! Ich bin gLiTCh, dein persönlicher Assistent. Alle Systeme sind bereit.", "cool", 5200, null, "tap", "voice_test");
+    $("[data-try=say]").onclick = () => GL2.buddy.say(window.GL2_SAY.voice_test.replace("Glitsch", "gLiTCh"), "cool", 5200, null, "tap", "voice_test");
     $("[data-try=emote]").onclick = () => GL2.loadLib().then(() => { GL2.refresh(); GL2.syncLab(); GL2.buddy.emote(); }).catch(() => GL2.buddy.emote("w"));
     $("[data-logout]").onclick = logout;
-    const tv = $("[data-try=voice]"); if (tv) tv.onclick = () => { GL2.voice.hush(); const was = GL2.prefs.voice; if (was === "aus") GL2.prefs.voice = "tippen"; GL2.buddy.say("Hallo! Ich bin gLiTCh, dein persönlicher Assistent. Alle Systeme sind bereit.", "cool", 5200, null, "tap", "voice_test"); GL2.prefs.voice = was; };
+    const tv = $("[data-try=voice]"); if (tv) tv.onclick = () => { GL2.voice.hush(); const was = GL2.prefs.voice; if (was === "aus") GL2.prefs.voice = "tippen"; GL2.buddy.say(window.GL2_SAY.voice_test.replace("Glitsch", "gLiTCh"), "cool", 5200, null, "tap", "voice_test"); GL2.prefs.voice = was; };
     const vs = $("#voiceSel"); if (vs) vs.onchange = () => { GL2.setPref("voiceName", vs.value); GL2.buddy.say("Das ist meine neue Stimme!", "love", 4000, null, "tap", "voice_new"); };
     $$(".settings [data-addteam]").forEach(b => b.onclick = addTeam);
     $$("[data-sbg]").forEach(b => b.onclick = () => {
