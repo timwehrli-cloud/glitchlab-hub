@@ -2378,6 +2378,8 @@
     toast(err ? `Bestätigung hat nicht geklappt: ${err}. Melde dich einfach mit E-Mail und Passwort an.` : "E-Mail bestätigt! Melde dich mit E-Mail und Passwort an, falls du nicht schon drin bist.", err ? "err" : "star", 7000);
     return;
   }
+  /* Direkt in den Lehrpersonen-Bereich (Link aus Glitchlab 2.0: «?lp») */
+  if (new URLSearchParams(location.search).has("lp")) { history.replaceState(null, "", location.pathname); return go({ name: "lp" }); }
   if (S.token) {
     try { await loadMe(); return go({ name: "home" }); }
     catch (e) { store.del("glhub.token"); S.token = ""; S.team = []; saveTeam(); }

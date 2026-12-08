@@ -211,3 +211,17 @@ Mit Claude Code geht das am schnellsten: «Baue das Modul X für das Glitchlab n
 | `js/uploads.js` | Hochgeladene HTML-Module: Steckbrief lesen, Extras, Schnittstelle `GLHub`, Vorlage |
 | `js/custom-modules.js` | Eigene Module aus dem Modul-Editor (Spieler für die Kinder) |
 | `supabase/schema.sql` | Datenbank-Tabellen und Sicherheitsregeln |
+
+---
+
+## Glitchlab 2.0 (im Aufbau)
+
+Die neue Version liegt im Ordner `v2/` und ist unter **…/glitchlab-hub/v2/** erreichbar.
+Sie benutzt **dieselbe Datenbank** wie 1.0: Klassencode, Bild-Passwort, Sterne, Outfits und Zimmer sind in beiden Versionen gleich.
+
+- **gLiTCh als Begleiter** in jeder Ansicht (unten rechts): antippen = Tipp, streicheln = kitzeln, lange drücken = Emote. Er überbringt auch die Nachrichten der Lehrperson.
+- **Neues Zimmer:** links das Zimmer mit Live-Vorschau, rechts der Schrank (Outfit, Farbe, Möbel, Zimmer, Emotes, Diplome).
+- **Einstellungen:** wie viel gLiTCh redet, Grösse, Ton, grosse Schrift, ruhige Bewegung, Seiten-Hintergrund.
+- **Fächer:** Themen sind sichtbar, die Module folgen im nächsten Schritt (bis dahin in 1.0).
+
+Belohnungs-Regeln und Bilder kommen automatisch aus 1.0. Nach Änderungen an 1.0: `python3 tools/build_v2.py`.
