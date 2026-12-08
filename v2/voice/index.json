@@ -1,207 +1,217 @@
 {
  "idle1": {
-  "file": "idle1-537c78.mp3",
-  "text": "Psst. Ich bin immer da, wenn du mich brauchst.",
-  "v": 1
+  "file": "idle1-4e58ac.mp3",
+  "text": "Psst! Ich bin immer da. Ich habe ja keine Beine zum Weglaufen.",
+  "v": 2
  },
  "idle2": {
-  "file": "idle2-7ff025.mp3",
-  "text": "Tipp mich lange an, dann zeige ich dir ein Emote.",
-  "v": 1
+  "file": "idle2-da1b81.mp3",
+  "text": "Tipp mich lange an, dann zeige ich dir ein Emote. Es ist spektakulär. Glaube ich.",
+  "v": 2
  },
  "idle3": {
-  "file": "idle3-20d324.mp3",
-  "text": "Streichel mich mal. Das kitzelt so schön.",
-  "v": 1
+  "file": "idle3-6c9420.mp3",
+  "text": "Streichel mich mal. Meine Pixel mögen das.",
+  "v": 2
  },
  "idle4": {
-  "file": "idle4-603d30.mp3",
-  "text": "In meinem Zimmer kannst du mich anziehen.",
-  "v": 1
+  "file": "idle4-fbd4ab.mp3",
+  "text": "In meinem Zimmer kannst du mich anziehen. Ich will endlich wieder einen Hut!",
+  "v": 2
  },
  "idle5": {
-  "file": "idle5-c0c086.mp3",
-  "text": "Jeder Stern bringt dich dem nächsten Level näher.",
-  "v": 1
+  "file": "idle5-503340.mp3",
+  "text": "Jeder Stern bringt dich dem nächsten Level näher. Ich zähle mit. Piep, piep.",
+  "v": 2
  },
  "idle6": {
-  "file": "idle6-452b5d.mp3",
-  "text": "Kleine Pause? Kurz strecken, dann geht es weiter.",
-  "v": 1
+  "file": "idle6-c92435.mp3",
+  "text": "Kleine Pause? Kurz strecken. Ich strecke mich auch. Knack!",
+  "v": 2
  },
  "idle7": {
-  "file": "idle7-fe7acc.mp3",
-  "text": "Pixel-Power!",
-  "v": 1
+  "file": "idle7-94ce8b.mp3",
+  "text": "Pixel-Power! Biep, bup!",
+  "v": 2
  },
  "tip_level": {
-  "file": "tip_level-3403ea.mp3",
-  "text": "Noch ein paar Sterne, dann erreichst du das nächste Level.",
-  "v": 1
+  "file": "tip_level-266957.mp3",
+  "text": "Noch ein paar Sterne, dann steigst du ein Level auf. Ich übe schon mal meinen Jubeltanz.",
+  "v": 2
  },
  "tip_home1": {
-  "file": "tip_home1-c40a09.mp3",
-  "text": "Tipp auf ein Fach, dann siehst du die Themen.",
-  "v": 1
+  "file": "tip_home1-42e8fe.mp3",
+  "text": "Tipp auf ein Fach, dann zeige ich dir die Themen. Ich bin sozusagen dein Reiseführer.",
+  "v": 2
  },
  "tip_home2": {
-  "file": "tip_home2-006fcb.mp3",
-  "text": "Oben bei Zimmer kannst du mich anziehen.",
-  "v": 1
+  "file": "tip_home2-5f29b6.mp3",
+  "text": "Oben bei Zimmer kannst du mich anziehen. Bitte nicht die rosa Socken. Oder doch?",
+  "v": 2
  },
  "tip_subject": {
-  "file": "tip_subject-bef4e4.mp3",
-  "text": "Die Module ziehen bald hierher um. Bis dahin findest du sie in Glitchlab eins.",
-  "v": 1
+  "file": "tip_subject-c85e26.mp3",
+  "text": "Die Module ziehen bald hierher um. Die Umzugskisten sind schon gepackt. Bis dahin findest du sie in Glitchlab eins.",
+  "v": 2
  },
  "tip_settings": {
-  "file": "tip_settings-36ce29.mp3",
-  "text": "Hier stellst du ein, wie viel ich rede. Ich bin nicht beleidigt.",
-  "v": 1
+  "file": "tip_settings-e257f1.mp3",
+  "text": "Hier stellst du ein, wie viel ich rede. Ich bin nicht beleidigt. Nur ein ganz kleines bisschen.",
+  "v": 2
  },
  "tip_team": {
-  "file": "tip_team-597335.mp3",
-  "text": "Teamwork! Alle im Team bekommen die Sterne.",
-  "v": 1
+  "file": "tip_team-4080c1.mp3",
+  "text": "Teamwork! Alle im Team bekommen die Sterne. Zusammen seid ihr unschlagbar.",
+  "v": 2
  },
  "pet1": {
-  "file": "pet1-4d83a3.mp3",
-  "text": "Hihi, das kitzelt!",
-  "v": 1
+  "file": "pet1-e8e7aa.mp3",
+  "text": "Hihi! Das kitzelt in meinen Schaltkreisen!",
+  "v": 2
  },
  "pet2": {
-  "file": "pet2-f1abc6.mp3",
-  "text": "Mehr! Mehr streicheln!",
-  "v": 1
+  "file": "pet2-027bd6.mp3",
+  "text": "Mehr! Mehr streicheln! Systeme werden glücklich.",
+  "v": 2
  },
  "pet3": {
-  "file": "pet3-1f6f55.mp3",
-  "text": "Prrr. Ich schnurre wie ein Computer.",
-  "v": 1
+  "file": "pet3-3e0ba7.mp3",
+  "text": "Prrr. Ich schnurre wie ein Computer mit Katzen-Update.",
+  "v": 2
  },
  "welcome": {
-  "file": "welcome-c3d653.mp3",
-  "text": "Willkommen in Glitchlab zwei punkt null. Ich bin ab jetzt immer bei dir.",
-  "v": 1
+  "file": "welcome-68cea9.mp3",
+  "text": "Systeme hochgefahren! Willkommen in Glitchlab zwei punkt null. Ich bin ab jetzt immer bei dir. Wie ein Schatten. Nur mit mehr Pixeln.",
+  "v": 2
  },
  "team_join": {
-  "file": "team_join-0cdee5.mp3",
-  "text": "Super, jetzt seid ihr ein Team. Ihr sammelt zusammen Sterne.",
-  "v": 1
+  "file": "team_join-b457bb.mp3",
+  "text": "Juhu, ein Team! Ihr sammelt jetzt zusammen Sterne. Doppelte Power!",
+  "v": 2
  },
  "size": {
-  "file": "size-0ed45c.mp3",
-  "text": "So gross bin ich jetzt.",
-  "v": 1
+  "file": "size-55d52e.mp3",
+  "text": "Neue Grösse! Passt wie angegossen.",
+  "v": 2
  },
  "voice_test": {
-  "file": "voice_test-ca1a0e.mp3",
-  "text": "Hallo. Ich bin Glitsch, dein persönlicher Assistent. Alle Systeme sind bereit.",
-  "v": 1
+  "file": "voice_test-e4f33a.mp3",
+  "text": "Hallo! Ich bin Glitsch, dein persönlicher Assistent. Alle Systeme sind bereit. Die Witze-Datenbank auch.",
+  "v": 2
  },
  "voice_klang": {
-  "file": "voice_klang-95db59.mp3",
-  "text": "So klinge ich jetzt.",
-  "v": 1
+  "file": "voice_klang-a33ac5.mp3",
+  "text": "So klinge ich jetzt. Ziemlich cool, oder?",
+  "v": 2
  },
  "voice_new": {
-  "file": "voice_new-afd12e.mp3",
-  "text": "Das ist meine neue Stimme.",
-  "v": 1
+  "file": "voice_new-244949.mp3",
+  "text": "Das ist meine neue Stimme. Ich klinge fast wie ein Mensch. Fast.",
+  "v": 2
  },
  "bg_ok": {
-  "file": "bg_ok-47f3a7.mp3",
-  "text": "Neuer Hintergrund. Schön hier!",
-  "v": 1
+  "file": "bg_ok-4421f3.mp3",
+  "text": "Neuer Hintergrund! Sieht schick aus.",
+  "v": 2
  },
  "bg_lock": {
-  "file": "bg_lock-998fb5.mp3",
+  "file": "bg_lock-d1ac83.mp3",
   "text": "Den Hintergrund gibt es noch nicht. Darunter steht, wie du ihn bekommst.",
-  "v": 1
+  "v": 2
  },
  "msg_lp": {
-  "file": "msg_lp-d09f35.mp3",
-  "text": "Achtung. Eine Nachricht von deiner Lehrperson.",
-  "v": 1
+  "file": "msg_lp-54a469.mp3",
+  "text": "Achtung, Achtung! Eine Nachricht von deiner Lehrperson.",
+  "v": 2
  },
  "pause": {
-  "file": "pause-f66df6.mp3",
-  "text": "Pause! Hände weg vom Gerät und schau nach vorne.",
-  "v": 1
+  "file": "pause-6601f8.mp3",
+  "text": "Pause! Hände weg vom Gerät und Augen nach vorne. Ich gehe kurz in den Standby.",
+  "v": 2
  },
  "room_welcome": {
-  "file": "room_welcome-319124.mp3",
-  "text": "Willkommen in meinem Zimmer.",
-  "v": 1
+  "file": "room_welcome-81d2ac.mp3",
+  "text": "Willkommen in meinem Zimmer! Entschuldige die Unordnung. Roboter räumen nie auf.",
+  "v": 2
  },
  "room_new": {
-  "file": "room_new-248577.mp3",
-  "text": "Juhu, es gibt neue Sachen für mich! Schau mal bei Neu.",
-  "v": 1
+  "file": "room_new-31bbe7.mp3",
+  "text": "Juhu, neue Sachen für mich! Schau mal bei Neu. Ich bin so aufgeregt, meine Pixel flackern!",
+  "v": 2
  },
  "room_locked": {
-  "file": "room_locked-4f1ab5.mp3",
+  "file": "room_locked-80c093.mp3",
   "text": "Das gibt es noch nicht. Unter dem Schloss steht, wie du es bekommst.",
-  "v": 1
+  "v": 2
  },
  "outfit_on1": {
-  "file": "outfit_on1-4ccdd2.mp3",
-  "text": "Steht mir!",
-  "v": 1
+  "file": "outfit_on1-cd2f45.mp3",
+  "text": "Steht mir! Ich sehe fantastisch aus.",
+  "v": 2
  },
  "outfit_on2": {
-  "file": "outfit_on2-e455e9.mp3",
-  "text": "Wie sehe ich aus?",
-  "v": 1
+  "file": "outfit_on2-be2a1e.mp3",
+  "text": "Wie sehe ich aus? Sag nichts, ich weiss es: grossartig!",
+  "v": 2
  },
  "outfit_on3": {
-  "file": "outfit_on3-a7fd2a.mp3",
-  "text": "Sehr stylisch!",
-  "v": 1
+  "file": "outfit_on3-cc0769.mp3",
+  "text": "Sehr stylisch! Ich sollte Model werden.",
+  "v": 2
  },
  "outfit_off": {
-  "file": "outfit_off-1cfcc5.mp3",
-  "text": "Ausgezogen. Etwas anderes?",
-  "v": 1
+  "file": "outfit_off-f57118.mp3",
+  "text": "Ausgezogen. Jetzt ist mir ein bisschen kalt in den Pixeln.",
+  "v": 2
  },
  "skin": {
-  "file": "skin-55e897.mp3",
-  "text": "Neue Farbe! Wie sehe ich aus?",
-  "v": 1
+  "file": "skin-9127c1.mp3",
+  "text": "Neue Farbe! Ich fühle mich wie ein ganz neuer Roboter.",
+  "v": 2
  },
  "moebel_on": {
-  "file": "moebel_on-b3ec90.mp3",
-  "text": "Perfekt hier!",
-  "v": 1
+  "file": "moebel_on-ea014c.mp3",
+  "text": "Perfekt! Genau das hat hier noch gefehlt.",
+  "v": 2
  },
  "moebel_off": {
-  "file": "moebel_off-1a386e.mp3",
-  "text": "Weggeräumt.",
-  "v": 1
+  "file": "moebel_off-79f101.mp3",
+  "text": "Weggeräumt. Endlich mehr Platz zum Tanzen.",
+  "v": 2
  },
  "wand": {
-  "file": "wand-26206a.mp3",
-  "text": "Gemütlich!",
-  "v": 1
+  "file": "wand-d6f5c6.mp3",
+  "text": "Gemütlich! Hier bleibe ich für immer.",
+  "v": 2
  },
  "dip_on": {
-  "file": "dip_on-8716ae.mp3",
-  "text": "Das Diplom hängt jetzt an der Wand.",
-  "v": 1
+  "file": "dip_on-970ff5.mp3",
+  "text": "Das Diplom hängt jetzt an der Wand. Ich bin so stolz auf dich!",
+  "v": 2
  },
  "dip_off": {
-  "file": "dip_off-925390.mp3",
-  "text": "Diplom abgehängt.",
-  "v": 1
+  "file": "dip_off-1646d9.mp3",
+  "text": "Diplom abgehängt. Ich staube es mal ab.",
+  "v": 2
  },
  "dip_full": {
-  "file": "dip_full-9bd26c.mp3",
-  "text": "Die Wand ist voll. Nimm zuerst ein Diplom ab.",
-  "v": 1
+  "file": "dip_full-63124e.mp3",
+  "text": "Die Wand ist voll! Nimm zuerst ein Diplom ab.",
+  "v": 2
  },
  "dip_info": {
-  "file": "dip_info-9ee299.mp3",
+  "file": "dip_info-8ed5c5.mp3",
   "text": "Das ist eines deiner Diplome. Super gemacht!",
-  "v": 1
+  "v": 2
+ },
+ "idle8": {
+  "file": "idle8-2bc514.mp3",
+  "text": "Wusstest du, dass ich Strom zum Frühstück esse? Lecker!",
+  "v": 2
+ },
+ "idle9": {
+  "file": "idle9-c33c11.mp3",
+  "text": "Ich habe heute schon acht Millionen Rechnungen gemacht. Und du?",
+  "v": 2
  }
 }
