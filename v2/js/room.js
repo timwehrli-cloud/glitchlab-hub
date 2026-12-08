@@ -139,11 +139,11 @@
 
   /* ---------- Sprechblase im Zimmer ---------- */
   let sayT = null;
-  function roomSay(text, mood = "happy") {
+  function roomSay(text, mood = "happy", key) {
     const p = $(".r2-say"), g = $(".r2-g .glitch"); if (!p) return;
     p.textContent = text; p.hidden = false; p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
     if (g && !g.dataset.emo) g.innerHTML = gsvg(mood, GL2.outfit());
-    if (GL2.voice) GL2.voice.speak(text, "tap", [$(".r2-g .glitch")]);
+    if (GL2.voice) GL2.voice.speak(text, "tap", [$(".r2-g .glitch")], key);
     clearTimeout(sayT); sayT = setTimeout(() => { p.hidden = true; const gg = $(".r2-g .glitch"); if (gg && !gg.dataset.emo) gg.innerHTML = gsvg("happy", GL2.outfit()); }, 3600 + Math.min(3000, text.length * 25));
   }
   const shake = el => el && el.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 });
@@ -151,32 +151,32 @@
   /* ---------- Antippen ---------- */
   function pick(key, btn) {
     const tab = RS.tab, x = items(tab).find(i => i.key === key); if (!x) return;
-    if (!x.open) { shake(btn); roomSay(`Das gibt es noch nicht. ${x.req}`, "hmm"); return; }
+    if (!x.open) { shake(btn); roomSay(`Das gibt es noch nicht. ${x.req}`, "hmm", "room_locked"); return; }
     const R = window.GLAB_R;
     if (tab === "outfit") {
       const o = Object.assign({}, GL2.outfit()), it = GL2.LIB.OUTFITS.find(y => y.id === key);
       o[it.slot] = o[it.slot] === key ? null : key;
       GL2.saveExtras({ outfit: o, outfitAt: Date.now() });
-      refresh(); roomSay(o[it.slot] ? (it.say || `${it.n}: steht mir!`) : "Ausgezogen. Etwas anderes?", o[it.slot] ? "happy" : "wink");
+      refresh(); roomSay(o[it.slot] ? (it.say || `${it.n}: steht mir!`) : "Ausgezogen. Etwas anderes?", o[it.slot] ? "happy" : "wink", o[it.slot] ? "outfit_on" + (1 + Math.floor(Math.random() * 3)) : "outfit_off");
     } else if (tab === "skin") {
       if (GL2.isLP()) return;
       const o = Object.assign({}, GL2.outfit(), { skin: key === "violett" ? null : key });
-      GL2.saveExtras({ outfit: o, outfitAt: Date.now() }); refresh(); roomSay(`Neue Farbe: ${x.n}! Wie sehe ich aus?`, "love");
+      GL2.saveExtras({ outfit: o, outfitAt: Date.now() }); refresh(); roomSay(`Neue Farbe: ${x.n}! Wie sehe ich aus?`, "love", "skin");
     } else if (tab === "moebel") {
       const it = R.ROOM.find(y => y.id === key), room = roomOf();
       room[it.slot] = room[it.slot] === key ? null : key;
-      GL2.saveExtras({ room, prefsAt: Date.now() }); refresh(); roomSay(room[it.slot] ? `${it.n}: perfekt hier!` : "Weggeräumt!", room[it.slot] ? "happy" : "wink");
+      GL2.saveExtras({ room, prefsAt: Date.now() }); refresh(); roomSay(room[it.slot] ? `${it.n}: perfekt hier!` : "Weggeräumt!", room[it.slot] ? "happy" : "wink", room[it.slot] ? "moebel_on" : "moebel_off");
     } else if (tab === "wand") {
-      window.GLAB_ROOMBG = key; GL2.saveExtras({ bg: key }); refresh(); roomSay(`${x.n}! Gemütlich.`, "love");
+      window.GLAB_ROOMBG = key; GL2.saveExtras({ bg: key }); refresh(); roomSay(`${x.n}! Gemütlich.`, "love", "wand");
     } else if (tab === "emote") {
       GL2.saveExtras({ emote: key }); refresh();
       const g = $(".r2-g .glitch"); try { R.playEmote(g, key); } catch (e) { /* egal */ }
     } else if (tab === "dip") {
       const hung = wallIds(), known = new Set(ex().wallKnown || []);
       let wall;
-      if (hung.includes(key)) { wall = hung.filter(i => i !== key); known.add(key); roomSay(`«${x.n}» abgehängt.`, "wink"); }
-      else if (hung.length >= WALL_MAX) { shake(btn); roomSay(`Die Wand ist voll (${WALL_MAX}). Nimm zuerst ein Diplom ab.`, "hmm"); return; }
-      else { wall = hung.concat(key); roomSay(`«${x.n}» hängt jetzt an der Wand!`, "happy"); }
+      if (hung.includes(key)) { wall = hung.filter(i => i !== key); known.add(key); roomSay(`«${x.n}» abgehängt.`, "wink", "dip_off"); }
+      else if (hung.length >= WALL_MAX) { shake(btn); roomSay(`Die Wand ist voll (${WALL_MAX}). Nimm zuerst ein Diplom ab.`, "hmm", "dip_full"); return; }
+      else { wall = hung.concat(key); roomSay(`«${x.n}» hängt jetzt an der Wand!`, "happy", "dip_on"); }
       GL2.saveExtras({ wall, wallKnown: [...known] }); refresh();
     }
   }
@@ -190,7 +190,7 @@
   function bindStage() {
     const g = $(".r2-g"); if (!g) return;
     g.onclick = () => { const e = ex().emote || "w", x = window.GLAB_R.EMOTES.find(y => y.id === e); try { window.GLAB_R.playEmote($(".glitch", g), x && GL2.open.emote(x, GL2.T) ? e : "w"); } catch (err) { /* egal */ } };
-    $$("[data-dipinfo]").forEach(b => b.onclick = () => { const d = GL2.LIB.BADGES.find(x => x.id === b.dataset.dipinfo); if (d) roomSay(`Diplom «${d.n}»${d.d ? ": " + d.d : ""}`, "cool"); });
+    $$("[data-dipinfo]").forEach(b => b.onclick = () => { const d = GL2.LIB.BADGES.find(x => x.id === b.dataset.dipinfo); if (d) roomSay(`Diplom «${d.n}»${d.d ? ": " + d.d : ""}`, "cool", "dip_info"); });
   }
   function bindLocker() {
     $$("[data-rtab]").forEach(b => b.onclick = () => { RS.tab = b.dataset.rtab; RS.slot = ""; saveRS(); refresh(true); });
@@ -224,7 +224,7 @@
     GL2.bindTop(); bindStage(); bindLocker();
     $("[data-levels]").onclick = levelsSheet;
     const n = NEW.wd.size + NEW.rm.size;
-    setTimeout(() => roomSay(n ? `Juhu, ${n} neue ${n === 1 ? "Sache" : "Sachen"} für mich! Schau mal bei «NEU».` : `Willkommen in meinem Zimmer, ${S.me.student.first_name}!`, n ? "love" : "happy"), 350);
+    setTimeout(() => roomSay(n ? `Juhu, ${n} neue ${n === 1 ? "Sache" : "Sachen"} für mich! Schau mal bei «NEU».` : `Willkommen in meinem Zimmer, ${S.me.student.first_name}!`, n ? "love" : "happy", n ? "room_new" : "room_welcome"), 350);
   };
 
   /* ---------- Alle Level ---------- */

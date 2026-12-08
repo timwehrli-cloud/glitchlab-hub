@@ -1,5 +1,8 @@
 /* =====================================================================
    Glitchlab 2.0 · gLiTChs Stimme
+   🤖 KI-Assistent (Standard): vorab erzeugte Aufnahmen (Piper, Stimme «Thorsten»)
+      mit digitalem Schimmer, wenig Hall und einem kurzen Signalton davor.
+      Freie Texte (z. B. Nachrichten der Lehrperson) liest die Gerätestimme.
    🤖 Roboter: eigene Sprach-Engine im Browser (eSpeak) + Roboter-Effekt
       (Ringmodulator = Stimme wird mit einem tiefen Brummton «multipliziert»,
       dazu ein kurzes metallisches Echo). Läuft ganz auf dem Gerät.
@@ -12,13 +15,21 @@
   const AC = window.AudioContext || window.webkitAudioContext;
   const canDevice = !!(SS && window.SpeechSynthesisUtterance), canRobo = !!AC;
   const KLANG = {
+    ki: { clips: true },
     roboter: { robo: true, pitch: 34, ring: 52, mix: .7 },
     tief: { robo: true, pitch: 18, ring: 38, mix: .8 },
     natuerlich: { robo: false, pitch: 1 }
   };
-  const TEMPO = { langsam: [.85, 135], normal: [1, 160], schnell: [1.15, 190] };
-  Object.entries({ voice: "immer", voiceName: "", voiceClang: "roboter", voiceTempo: "normal" }).forEach(([k, v]) => { if (GL2.prefs[k] == null) GL2.prefs[k] = v; });
-  if (!KLANG[GL2.prefs.voiceClang]) GL2.prefs.voiceClang = "roboter";   // alte Werte («hell», «normal») → Roboter
+  const TEMPO = { langsam: [.85, 135, .92], normal: [1, 160, 1], schnell: [1.15, 190, 1.08] };
+  Object.entries({ voice: "immer", voiceName: "", voiceClang: "ki", voiceTempo: "normal" }).forEach(([k, v]) => { if (GL2.prefs[k] == null) GL2.prefs[k] = v; });
+  /* neue Standard-Stimme «KI-Assistent» für alle, die noch die alte Einstellung haben */
+  if (!KLANG[GL2.prefs.voiceClang] || !GL2.prefs.voiceV) { GL2.prefs.voiceClang = "ki"; GL2.prefs.voiceV = 2; try { localStorage.setItem("gl2.prefs", JSON.stringify(Object.assign({}, GL2.prefs, { sound: undefined }))); } catch (e) { /* egal */ } }
+
+  /* ---------- Aufnahmen der KI-Stimme ---------- */
+  let IDX = null;
+  const idxP = fetch("voice/index.json" + (window.GL2_V ? "?v=" + window.GL2_V : "")).then(r => r.ok ? r.json() : {}).then(j => { IDX = j || {}; }).catch(() => { IDX = {}; });
+  const clipOf = key => key && IDX && IDX[key] ? "voice/" + IDX[key].file : null;
+  const bufs = new Map();
 
   /* ---------- Gerätestimmen ---------- */
   let voices = [];
@@ -118,6 +129,59 @@
     startTalk(els, level);
   }
 
+  /* ---------- KI-Assistent: Aufnahme + JARVIS-artiger Effekt ---------- */
+  let impulse = null;
+  function reverbIR(c) {   // kurzer, heller Raumhall (künstlich erzeugt)
+    if (impulse && impulse.sampleRate === c.sampleRate) return impulse;
+    const len = Math.floor(c.sampleRate * .9); impulse = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = impulse.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+    return impulse;
+  }
+  async function clipBuf(c, url) {
+    if (bufs.has(url)) return bufs.get(url);
+    const r = await fetch(url); if (!r.ok) throw new Error("Aufnahme fehlt");
+    const b = await decode(c, await r.arrayBuffer()); bufs.set(url, b); return b;
+  }
+  async function speakClip(url, els, my) {
+    const c = audio(); if (!c) throw new Error("kein Audio");
+    const buf = await clipBuf(c, url);
+    if (cur !== my) return;
+    const t0 = c.currentTime + .1;
+    /* kurzer Signalton: «Bling» wie bei einem Bordcomputer */
+    const bo = c.createOscillator(), bg = c.createGain(); bo.type = "sine";
+    bo.frequency.setValueAtTime(1046, c.currentTime); bo.frequency.exponentialRampToValueAtTime(1568, c.currentTime + .07);
+    bg.gain.setValueAtTime(0, c.currentTime); bg.gain.linearRampToValueAtTime(.045, c.currentTime + .01); bg.gain.exponentialRampToValueAtTime(.0005, c.currentTime + .09);
+    bo.connect(bg); bg.connect(c.destination); bo.start(); bo.stop(c.currentTime + .1);
+    /* Stimme: Klang formen → trocken + feiner Doppel-Effekt (Chorus) + wenig Hall → Kompressor → Analyse */
+    const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = (TEMPO[GL2.prefs.voiceTempo] || TEMPO.normal)[2];
+    const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 110;
+    const warm = c.createBiquadFilter(); warm.type = "lowshelf"; warm.frequency.value = 220; warm.gain.value = 2;
+    const clear = c.createBiquadFilter(); clear.type = "peaking"; clear.frequency.value = 3000; clear.Q.value = 1; clear.gain.value = 4;
+    const dry = c.createGain(); dry.gain.value = .82;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3.5;
+    const out = c.createGain(); out.gain.value = 1.1;
+    const an = c.createAnalyser(); an.fftSize = 512;
+    src.connect(hp); hp.connect(warm); warm.connect(clear); clear.connect(dry); dry.connect(comp);
+    const lfos = [];
+    [[.013, .31], [.019, .43]].forEach(([d, f]) => {
+      const dl = c.createDelay(.05); dl.delayTime.value = d;
+      const lfo = c.createOscillator(); lfo.frequency.value = f; const amt = c.createGain(); amt.gain.value = .0012;
+      lfo.connect(amt); amt.connect(dl.delayTime); lfo.start(t0); lfos.push(lfo);
+      const g = c.createGain(); g.gain.value = .2; clear.connect(dl); dl.connect(g); g.connect(comp);
+    });
+    const rv = c.createConvolver(); rv.buffer = reverbIR(c); const wet = c.createGain(); wet.gain.value = .16;
+    clear.connect(rv); rv.connect(wet); wet.connect(comp);
+    comp.connect(out); out.connect(an); an.connect(c.destination);
+    const data = new Uint8Array(an.fftSize);
+    const level = () => { an.getByteTimeDomainData(data); let s = 0; for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; s += v * v; } return Math.sqrt(s / data.length); };
+    return new Promise(done => {
+      my.stop = () => { try { src.stop(); } catch (e) { /* schon fertig */ } lfos.forEach(l => { try { l.stop(); } catch (e) { /* egal */ } }); };
+      src.onended = () => { lfos.forEach(l => { try { l.stop(); } catch (e) { /* egal */ } }); if (cur === my) stopTalk(); done(); };
+      src.start(t0);
+      setTimeout(() => { if (cur === my) startTalk(els, level); }, 100);
+    });
+  }
+
   /* ---------- Gerätestimme ---------- */
   function speakDevice(text, els, my) {
     if (!canDevice) return false;
@@ -125,7 +189,7 @@
     if (v) u.voice = v;
     u.lang = v ? v.lang : "de-DE"; u.pitch = 1; u.rate = (TEMPO[GL2.prefs.voiceTempo] || TEMPO.normal)[0];
     u.onstart = () => { if (cur === my) startTalk(els); };
-    u.onend = u.onerror = () => { if (cur === my) { stopTalk(); cur = null; } };
+    u.onend = u.onerror = () => { if (cur === my) { stopTalk(); if (!my.keep) cur = null; } if (my.done) my.done(); };
     my.stop = () => { try { SS.cancel(); } catch (e) { /* egal */ } };
     if (SS.paused) SS.resume();
     SS.speak(u);
@@ -135,16 +199,28 @@
 
   /* ---------- Sprechen ----------
      why: «tap» (das Kind hat etwas gemacht), «info» (wichtig, z. B. Lehrperson), sonst nebenbei */
-  function speak(text, why, els) {
+  function speak(text, why, els, key, after) {
     const mode = GL2.prefs.voice;
     if (mode === "aus") return false;
     if (mode === "tippen" && why !== "tap" && why !== "info") return false;
-    const t = clean(text); if (!t) return false;
+    const t = clean(text); if (!t && !key) return false;
     hush();
     const my = cur = {};
-    const K = KLANG[GL2.prefs.voiceClang] || KLANG.roboter;
-    if (K.robo && canRobo) { speakRobo(t, els, K, my).catch(() => { if (cur === my) { cur = {}; speakDevice(t, els, cur); } }); return true; }
-    return speakDevice(t, els, my);
+    const K = KLANG[GL2.prefs.voiceClang] || KLANG.ki;
+    if (K.clips) {
+      const go = () => {
+        if (cur !== my) return;
+        const url = clipOf(key);
+        const rest = () => { if (cur !== my) return; if (after) { my.keep = false; speakDevice(clean(after), els, my); } else { cur = null; } };
+        if (url) speakClip(url, els, my).then(rest).catch(() => { if (cur === my) speakDevice(clean(after ? text + ". " + after : text), els, my); });
+        else speakDevice(clean(after ? (t ? t + ". " : "") + after : t), els, my);
+      };
+      if (IDX) go(); else idxP.then(go);
+      return true;
+    }
+    const full = clean(after ? (t ? t + ". " : "") + after : t);
+    if (K.robo && canRobo) { speakRobo(full, els, K, my).catch(() => { if (cur === my) { cur = {}; speakDevice(full, els, cur); } }); return true; }
+    return speakDevice(full, els, my);
   }
   function hush() { if (cur && cur.stop) cur.stop(); cur = null; try { if (canDevice && SS.speaking) SS.cancel(); } catch (e) { /* egal */ } stopTalk(); }
   const isSpeaking = () => !!cur;
@@ -157,6 +233,7 @@
     if (c) { try { const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch (e) { /* egal */ } }
     if (canDevice) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; SS.speak(u); } catch (e) { /* egal */ } }
     if ((KLANG[GL2.prefs.voiceClang] || {}).robo && GL2.prefs.voice !== "aus") loadRobo().catch(() => {});
+    if (GL2.prefs.voiceClang === "ki" && IDX && GL2.prefs.voice !== "aus") ['welcome', 'room_welcome', 'outfit_on1', 'room_locked'].forEach(k => { const u = clipOf(k); if (u && c) clipBuf(c, u).catch(() => {}); });
   }, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") hush(); });
 

@@ -1,0 +1,30 @@
+# Erzeugt gLiTChs Sprachaufnahmen für Glitchlab 2.0 (Piper, Stimme «Thorsten», CC0),
+# sobald sich v2/js/glitch-text.js ändert.
+name: gLiTCh-Stimme
+on:
+  push:
+    paths: ["v2/js/glitch-text.js", "tools/glitch_stimme.py", ".github/workflows/glitch-stimme.yml"]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  sprechen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Werkzeuge
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install --quiet piper-tts
+      - name: Sätze sprechen
+        run: python3 tools/glitch_stimme.py && ls -la v2/voice
+      - name: Speichern
+        run: |
+          git config user.name "Glitchlab-Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add v2/voice
+          git diff --cached --quiet || git commit -m "gLiTCh-Stimme aktualisiert"
+          git pull --rebase -q || true
+          git push

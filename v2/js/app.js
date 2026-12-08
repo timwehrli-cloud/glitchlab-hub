@@ -82,12 +82,12 @@
   GL2.tips = () => {
     if (!S.me || !GL2.T) return [];
     const v = S.view.name, T = GL2.T, i = GL2.levelOf(T.stars), L = GL2.engine().GD.LEVELS, nx = L[i + 1];
-    const out = [];
-    if (nx) out.push(`Noch ${nx.s - T.stars} Sterne, dann bist du «${nx.n}»!`);
-    if (v === "home") out.push("Tipp auf ein Fach, dann siehst du die Themen.", "Oben bei «Zimmer» kannst du mich anziehen.");
-    if (v === "subject") out.push("Die Module ziehen bald hierher um. Bis dahin findest du sie in Glitchlab 1.0.");
-    if (v === "settings") out.push("Hier stellst du ein, wie viel ich rede. Ich bin nicht beleidigt. 😉");
-    if (S.team.length) out.push("Teamwork! Alle im Team bekommen die Sterne.");
+    const out = [];   // k = Aufnahme in js/glitch-text.js
+    if (nx) out.push({ k: "tip_level", t: `Noch ${nx.s - T.stars} Sterne, dann bist du «${nx.n}»!` });
+    if (v === "home") out.push({ k: "tip_home1", t: "Tipp auf ein Fach, dann siehst du die Themen." }, { k: "tip_home2", t: "Oben bei «Zimmer» kannst du mich anziehen." });
+    if (v === "subject") out.push({ k: "tip_subject", t: "Die Module ziehen bald hierher um. Bis dahin findest du sie in Glitchlab 1.0." });
+    if (v === "settings") out.push({ k: "tip_settings", t: "Hier stellst du ein, wie viel ich rede. Ich bin nicht beleidigt. 😉" });
+    if (S.team.length) out.push({ k: "tip_team", t: "Teamwork! Alle im Team bekommen die Sterne." });
     return out;
   };
 
@@ -128,7 +128,7 @@
       if (!res) return;
       S.token = res.token; store.set("glhub.token", S.token); store.set("glhub.loginAt", Date.now());
       await GL2.loadMe(); go({ name: "home" });
-      setTimeout(() => GL2.buddy.say(`Willkommen in Glitchlab 2.0, ${kid.first_name}! Ich bin ab jetzt immer bei dir.`, "love", 5000, null, "tap"), 500);
+      setTimeout(() => GL2.buddy.say(`Willkommen in Glitchlab 2.0, ${kid.first_name}! Ich bin ab jetzt immer bei dir.`, "love", 5000, null, "tap", "welcome"), 500);
       GL2.loadLib().catch(() => {});
     });
   }
@@ -180,7 +180,7 @@
         const res = await pinPad(kid, `${kid.first_name}, bist du es?`, "Gib zur Bestätigung deine drei Bilder ein.");
         if (!res) return;
         S.team.push({ token: res.token, student: GL2.nameFix(res.student) }); GL2.saveTeam(); GL2.refresh();
-        render(); GL2.buddy.say(`${kid.first_name} ist jetzt im Team. Ihr sammelt zusammen Sterne!`, "love", 5200, null, "tap");
+        render(); GL2.buddy.say(`${kid.first_name} ist jetzt im Team. Ihr sammelt zusammen Sterne!`, "love", 5200, null, "tap", "team_join");
       }));
   }
 
@@ -291,7 +291,7 @@
         <section class="card set-sec"><h2><span aria-hidden="true">🗣️</span> gLiTChs Stimme</h2>
           ${GL2.voice && GL2.voice.ok ? `
           <div class="set-row"><span><b>Wann spricht gLiTCh laut?</b><small>«Beim Antippen»: nur wenn du etwas machst. Nachrichten der Lehrperson liest er immer vor.</small></span>${seg("voice", [["immer", "Immer"], ["tippen", "Beim Antippen"], ["aus", "Aus"]])}</div>
-          <div class="set-row"><span><b>Klang</b></span>${seg("voiceClang", [["roboter", "🤖 Roboter"], ["tief", "🤖 Roboter tief"], ["natuerlich", "🙂 Natürlich"]])}</div>
+          <div class="set-row"><span><b>Klang</b></span>${seg("voiceClang", [["ki", "✨ KI-Assistent"], ["roboter", "🤖 Roboter"], ["natuerlich", "🙂 iPad-Stimme"]])}</div>
           <div class="set-row"><span><b>Tempo</b></span>${seg("voiceTempo", [["langsam", "Langsam"], ["normal", "Normal"], ["schnell", "Schnell"]])}</div>
           ${P.voiceClang === "natuerlich" && voiceList.length > 1 ? `<label class="set-row" for="voiceSel"><span><b>Stimme</b><small>Stimmen, die auf diesem Gerät installiert sind</small></span>
             <select id="voiceSel" class="sel"><option value="">Automatisch${curVoice ? ` (${esc(curVoice.name)})` : ""}</option>${voiceList.map(v => `<option value="${esc(v.name)}"${P.voiceName === v.name ? " selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label>` : ""}
@@ -320,18 +320,18 @@
       </div>
     </main>${footer()}`;
     GL2.bindTop();
-    $$("[data-pref]").forEach(b => b.onclick = () => { GL2.setPref(b.dataset.pref, b.dataset.val); if (b.dataset.pref === "talk") GL2.buddy.schedule(); viewSettings(); if (b.dataset.pref === "size") GL2.buddy.say("So gross bin ich jetzt!", "cool", 2000, null, "tap"); if (b.dataset.pref === "voiceClang" || b.dataset.pref === "voiceTempo") GL2.buddy.say("So klinge ich jetzt.", "wink", 2500, null, "tap"); if (b.dataset.pref === "voice" && b.dataset.val === "aus") GL2.voice.hush(); });
+    $$("[data-pref]").forEach(b => b.onclick = () => { GL2.setPref(b.dataset.pref, b.dataset.val); if (b.dataset.pref === "talk") GL2.buddy.schedule(); viewSettings(); if (b.dataset.pref === "size") GL2.buddy.say("So gross bin ich jetzt!", "cool", 2000, null, "tap", "size"); if (b.dataset.pref === "voiceClang" || b.dataset.pref === "voiceTempo") GL2.buddy.say("So klinge ich jetzt.", "wink", 2500, null, "tap", "voice_klang"); if (b.dataset.pref === "voice" && b.dataset.val === "aus") GL2.voice.hush(); });
     $$("[data-tog]").forEach(c => c.onchange = () => GL2.setPref(c.dataset.tog, c.checked));
-    $("[data-try=say]").onclick = () => GL2.buddy.say(`Hoi ${S.me.student.first_name}! So klinge ich. Wie gefällt dir meine Stimme?`, "wink", 5200, null, "tap");
+    $("[data-try=say]").onclick = () => GL2.buddy.say("Hallo! Ich bin gLiTCh, dein persönlicher Assistent. Alle Systeme sind bereit.", "cool", 5200, null, "tap", "voice_test");
     $("[data-try=emote]").onclick = () => GL2.loadLib().then(() => { GL2.refresh(); GL2.syncLab(); GL2.buddy.emote(); }).catch(() => GL2.buddy.emote("w"));
     $("[data-logout]").onclick = logout;
-    const tv = $("[data-try=voice]"); if (tv) tv.onclick = () => { GL2.voice.hush(); const was = GL2.prefs.voice; if (was === "aus") GL2.prefs.voice = "tippen"; GL2.buddy.say(`Hoi ${S.me.student.first_name}! So klinge ich. Gefällt dir meine Stimme?`, "happy", 5200, null, "tap"); GL2.prefs.voice = was; };
-    const vs = $("#voiceSel"); if (vs) vs.onchange = () => { GL2.setPref("voiceName", vs.value); GL2.buddy.say("Das ist meine neue Stimme!", "love", 4000, null, "tap"); };
+    const tv = $("[data-try=voice]"); if (tv) tv.onclick = () => { GL2.voice.hush(); const was = GL2.prefs.voice; if (was === "aus") GL2.prefs.voice = "tippen"; GL2.buddy.say("Hallo! Ich bin gLiTCh, dein persönlicher Assistent. Alle Systeme sind bereit.", "cool", 5200, null, "tap", "voice_test"); GL2.prefs.voice = was; };
+    const vs = $("#voiceSel"); if (vs) vs.onchange = () => { GL2.setPref("voiceName", vs.value); GL2.buddy.say("Das ist meine neue Stimme!", "love", 4000, null, "tap", "voice_new"); };
     $$(".settings [data-addteam]").forEach(b => b.onclick = addTeam);
     $$("[data-sbg]").forEach(b => b.onclick = () => {
       const x = bgs.find(y => y.id === b.dataset.sbg); if (!x) return;
-      if (!x.open) { b.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 }); GL2.buddy.react("lock", `Den gibt es noch nicht: ${x.req}`); return; }
-      GL2.saveExtras({ siteBg: x.id === "std" ? "" : x.id }); viewSettings(); GL2.buddy.react("ok", `${x.n}! Schön hier.`);
+      if (!x.open) { b.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 }); GL2.buddy.react("lock", `Den gibt es noch nicht: ${x.req}`, "bg_lock"); return; }
+      GL2.saveExtras({ siteBg: x.id === "std" ? "" : x.id }); viewSettings(); GL2.buddy.react("ok", `${x.n}! Schön hier.`, "bg_ok");
     });
   }
   function siteThumb(x) {

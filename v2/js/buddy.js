@@ -7,15 +7,17 @@
 (function () {
   const GL2 = window.GL2, G = window.GLGlitch, { esc } = GL2;
   const TALK = { viel: 30000, normal: 75000, wenig: 0 };
+  /* k = Schlüssel der Aufnahme in js/glitch-text.js */
   const IDLE = [
-    "Psst … ich bin immer da, wenn du mich brauchst.",
-    "Tipp mich lange an, dann zeige ich dir ein Emote!",
-    "Streichel mich mal, das kitzelt so schön.",
-    "In meinem Zimmer kannst du mich anziehen. 👕",
-    "Jeder Stern bringt dich dem nächsten Level näher. ⭐",
-    "Kleine Pause? Kurz strecken, dann weiter!",
-    "Pixel-Power! 💜"
+    { k: "idle1", t: "Psst … ich bin immer da, wenn du mich brauchst." },
+    { k: "idle2", t: "Tipp mich lange an, dann zeige ich dir ein Emote!" },
+    { k: "idle3", t: "Streichel mich mal, das kitzelt so schön." },
+    { k: "idle4", t: "In meinem Zimmer kannst du mich anziehen. 👕" },
+    { k: "idle5", t: "Jeder Stern bringt dich dem nächsten Level näher. ⭐" },
+    { k: "idle6", t: "Kleine Pause? Kurz strecken, dann weiter!" },
+    { k: "idle7", t: "Pixel-Power! 💜" }
   ];
+  const PET = [{ k: "pet1", t: "Hihi, das kitzelt! 💜" }, { k: "pet2", t: "Mehr! Mehr streicheln!" }, { k: "pet3", t: "Prrr … ich schnurre wie ein Computer." }];
   const B = { el: null, g: null, say: null, timer: null, idleT: null, sleepT: null, mood: "happy", hidden: false, busy: false, tipN: 0, lastTouch: Date.now(), pinned: false };
 
   const svg = mood => G.svg(mood, "#8B5CFF", { outfit: GL2.outfit(), lp: GL2.isLP() });
@@ -36,7 +38,7 @@
 
   /* ---------- Sprechen ---------- */
   /* why: «tap» = das Kind hat etwas gemacht, «info» = wichtig (Lehrperson), leer = nebenbei. Entscheidet, ob gLiTCh laut spricht. */
-  function say(text, mood = "happy", ms = 5200, actions, why) {
+  function say(text, mood = "happy", ms = 5200, actions, why, key) {
     if (!B.el || B.hidden) return;
     clearTimeout(B.timer);
     B.say.querySelector("p").textContent = text;
@@ -45,7 +47,7 @@
     B.say.hidden = false; B.say.classList.remove("pop"); void B.say.offsetWidth; B.say.classList.add("pop");
     B.say.classList.toggle("sticky", !!(actions && actions.length) && !ms);
     paint(mood); hop();
-    const spoken = GL2.voice && GL2.voice.speak(text, why, [B.g.querySelector(".glitch")]);
+    const spoken = GL2.voice && GL2.voice.speak(text, why, [B.g.querySelector(".glitch")], key);
     if (ms) B.timer = setTimeout(function later() { if (spoken && GL2.voice.isSpeaking()) { B.timer = setTimeout(later, 800); return; } hide(); }, ms + Math.min(4000, text.length * 25));
   }
   function hide() { clearTimeout(B.timer); if (B.say) B.say.hidden = true; if (B.mood !== "sleep") paint("happy"); }
@@ -56,7 +58,7 @@
   function schedule() {
     clearInterval(B.idleT); clearTimeout(B.sleepT);
     const every = TALK[GL2.prefs.talk] ?? TALK.normal;
-    if (every) B.idleT = setInterval(() => { if (B.say.hidden && !B.hidden && document.visibilityState === "visible" && Date.now() - B.lastTouch > 8000) say(pick(), "wink", 4500); }, every);
+    if (every) B.idleT = setInterval(() => { if (B.say.hidden && !B.hidden && document.visibilityState === "visible" && Date.now() - B.lastTouch > 8000) { const x = pick(); say(x.t, "wink", 4500, null, "", x.k); } }, every);
     B.sleepT = setTimeout(sleep, 3 * 60 * 1000);
   }
   function sleep() { if (B.hidden || !B.say.hidden) { B.sleepT = setTimeout(sleep, 60000); return; } B.el.classList.add("asleep"); paint("sleep"); }
@@ -65,7 +67,7 @@
     if (B.el && B.el.classList.contains("asleep")) { B.el.classList.remove("asleep"); paint("happy"); }
     clearTimeout(B.sleepT); B.sleepT = setTimeout(sleep, 3 * 60 * 1000);
   }
-  const pick = () => { const extra = GL2.tips ? GL2.tips() : []; const all = extra.concat(IDLE); return all[Math.floor(Math.random() * all.length)]; };
+  const pick = () => { const all = (GL2.tips ? GL2.tips() : []).concat(IDLE); return all[Math.floor(Math.random() * all.length)]; };
 
   /* ---------- Antippen, Streicheln, lange drücken ---------- */
   function bindTouch() {
@@ -78,7 +80,7 @@
       if (!down) return;
       const d = Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y);
       if (d > 14) { clearTimeout(longT); pet += d; down.x = e.clientX; down.y = e.clientY; }
-      if (pet > 160 && Date.now() - lastPet > 2500) { lastPet = Date.now(); say(["Hihi, das kitzelt! 💜", "Mehr! Mehr streicheln!", "Prrr … ich schnurre wie ein Computer."][Math.floor(Math.random() * 3)], "love", 2500, null, "tap"); }
+      if (pet > 160 && Date.now() - lastPet > 2500) { lastPet = Date.now(); const x = PET[Math.floor(Math.random() * 3)]; say(x.t, "love", 2500, null, "tap", x.k); }
     });
     const up = () => { clearTimeout(longT); down = null; };
     B.g.addEventListener("pointerup", up); B.g.addEventListener("pointercancel", up); B.g.addEventListener("pointerleave", up);
@@ -87,7 +89,7 @@
       if (longDone || pet > 160) return;
       if (!B.say.hidden && !B.say.classList.contains("sticky")) { hush(); return; }
       const tips = (GL2.tips ? GL2.tips() : []).concat(IDLE);
-      say(tips[B.tipN++ % tips.length], ["happy", "wink", "cool", "love"][B.tipN % 4], 4200, null, "tap");
+      const x = tips[B.tipN++ % tips.length]; say(x.t, ["happy", "wink", "cool", "love"][B.tipN % 4], 4200, null, "tap", x.k);
     });
   }
   /* Emote: das im Zimmer gewählte, sonst «Hopp Schwiiz!» */
@@ -107,7 +109,7 @@
     B.el.classList.add("announce");
     say(msg, "happy", 0, [{ t: "OK, verstanden 👍", primary: true, do: () => { B.el.classList.remove("announce"); onOk && onOk(); if (wasHidden) show(false); } }]);
     B.say.querySelector(".buddy-name").textContent = "📢 Nachricht von " + ((window.GL_CONFIG || {}).TEACHER_NAME_DATIV || "der Lehrperson");
-    if (GL2.voice) GL2.voice.speak("Nachricht von " + ((window.GL_CONFIG || {}).TEACHER_NAME_DATIV || "der Lehrperson") + ": " + msg, "info", [B.g.querySelector(".glitch")]);
+    if (GL2.voice) GL2.voice.speak("Nachricht von " + ((window.GL_CONFIG || {}).TEACHER_NAME_DATIV || "der Lehrperson"), "info", [B.g.querySelector(".glitch")], "msg_lp", msg);
     const reset = () => { B.say.querySelector(".buddy-name").textContent = "gLiTCh"; };
     setTimeout(() => { const ok = B.say.querySelector(".buddy-act button"); if (ok) ok.addEventListener("click", reset); }, 0);
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [659, 880].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f; g.gain.value = .04; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * .12); o.stop(ac.currentTime + i * .12 + .1); }); } catch (e) { /* ohne Ton */ }
@@ -120,9 +122,9 @@
     stop() { if (B.el) { B.el.remove(); B.el = null; clearInterval(B.idleT); clearTimeout(B.sleepT); } },
     say, hush, emote, announce, show, paint, schedule,
     /* Kurze Reaktion auf etwas, das gerade passiert ist */
-    react(kind, text) {
+    react(kind, text, key) {
       const M = { ok: "happy", new: "love", lock: "hmm", wow: "shock", cool: "cool", sad: "sad" };
-      say(text, M[kind] || "happy", kind === "lock" ? 4200 : 3200, null, "tap");
+      say(text, M[kind] || "happy", kind === "lock" ? 4200 : 3200, null, "tap", key);
     },
     el: () => B.el
   };

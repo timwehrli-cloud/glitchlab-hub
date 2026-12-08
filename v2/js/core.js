@@ -231,6 +231,7 @@
       ov = document.createElement("div"); ov.id = "livePause"; ov.className = "live-pause"; ov.setAttribute("role", "alertdialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Pause");
       ov.innerHTML = `<div class="lpz-box"><span class="glitch lpz-g">${G.svg("cool", "#8B5CFF", { outfit: GL2.outfit() })}</span><h2>⏸ Pause!</h2><p>Hände weg vom Gerät und schau nach vorne zur Lehrperson. 👀</p><p class="lpz-sub">Es geht gleich weiter.</p></div>`;
       document.body.appendChild(ov); try { document.activeElement && document.activeElement.blur(); } catch (e) { /* egal */ }
+      if (GL2.voice) GL2.voice.speak("Pause! Hände weg vom Gerät und schau nach vorne.", "info", [ov.querySelector(".lpz-g")], "pause");
     } else if (!L.pause && ov && !ov.classList.contains("out")) { ov.classList.add("out"); setTimeout(() => ov.remove(), 400); }
     const msg = String(L.msg || "").trim(), key = msg ? String(L.msgAt || "") + "|" + msg : "";
     if (!key || key === LIVE.closed || key === LIVE.shown) return;
