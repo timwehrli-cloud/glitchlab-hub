@@ -35,7 +35,8 @@
   }
 
   /* ---------- Sprechen ---------- */
-  function say(text, mood = "happy", ms = 5200, actions) {
+  /* why: «tap» = das Kind hat etwas gemacht, «info» = wichtig (Lehrperson), leer = nebenbei. Entscheidet, ob gLiTCh laut spricht. */
+  function say(text, mood = "happy", ms = 5200, actions, why) {
     if (!B.el || B.hidden) return;
     clearTimeout(B.timer);
     B.say.querySelector("p").textContent = text;
@@ -44,9 +45,11 @@
     B.say.hidden = false; B.say.classList.remove("pop"); void B.say.offsetWidth; B.say.classList.add("pop");
     B.say.classList.toggle("sticky", !!(actions && actions.length) && !ms);
     paint(mood); hop();
-    if (ms) B.timer = setTimeout(hush, ms + Math.min(4000, text.length * 25));
+    const spoken = GL2.voice && GL2.voice.speak(text, why, [B.g.querySelector(".glitch")]);
+    if (ms) B.timer = setTimeout(function later() { if (spoken && window.speechSynthesis && speechSynthesis.speaking) { B.timer = setTimeout(later, 800); return; } hide(); }, ms + Math.min(4000, text.length * 25));
   }
-  function hush() { clearTimeout(B.timer); if (B.say) B.say.hidden = true; if (B.mood !== "sleep") paint("happy"); }
+  function hide() { clearTimeout(B.timer); if (B.say) B.say.hidden = true; if (B.mood !== "sleep") paint("happy"); }
+  function hush() { hide(); if (GL2.voice) GL2.voice.hush(); }
   function hop() { if (!B.g || document.documentElement.classList.contains("calm")) return; B.g.classList.remove("hop"); void B.g.offsetWidth; B.g.classList.add("hop"); }
 
   /* ---------- Einschlafen und Aufwachen ---------- */
@@ -75,7 +78,7 @@
       if (!down) return;
       const d = Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y);
       if (d > 14) { clearTimeout(longT); pet += d; down.x = e.clientX; down.y = e.clientY; }
-      if (pet > 160 && Date.now() - lastPet > 2500) { lastPet = Date.now(); say(["Hihi, das kitzelt! 💜", "Mehr! Mehr streicheln!", "Prrr … ich schnurre wie ein Computer."][Math.floor(Math.random() * 3)], "love", 2500); }
+      if (pet > 160 && Date.now() - lastPet > 2500) { lastPet = Date.now(); say(["Hihi, das kitzelt! 💜", "Mehr! Mehr streicheln!", "Prrr … ich schnurre wie ein Computer."][Math.floor(Math.random() * 3)], "love", 2500, null, "tap"); }
     });
     const up = () => { clearTimeout(longT); down = null; };
     B.g.addEventListener("pointerup", up); B.g.addEventListener("pointercancel", up); B.g.addEventListener("pointerleave", up);
@@ -84,7 +87,7 @@
       if (longDone || pet > 160) return;
       if (!B.say.hidden && !B.say.classList.contains("sticky")) { hush(); return; }
       const tips = (GL2.tips ? GL2.tips() : []).concat(IDLE);
-      say(tips[B.tipN++ % tips.length], ["happy", "wink", "cool", "love"][B.tipN % 4], 4200);
+      say(tips[B.tipN++ % tips.length], ["happy", "wink", "cool", "love"][B.tipN % 4], 4200, null, "tap");
     });
   }
   /* Emote: das im Zimmer gewählte, sonst «Hopp Schwiiz!» */
@@ -104,6 +107,7 @@
     B.el.classList.add("announce");
     say(msg, "happy", 0, [{ t: "OK, verstanden 👍", primary: true, do: () => { B.el.classList.remove("announce"); onOk && onOk(); if (wasHidden) show(false); } }]);
     B.say.querySelector(".buddy-name").textContent = "📢 Nachricht von " + ((window.GL_CONFIG || {}).TEACHER_NAME_DATIV || "der Lehrperson");
+    if (GL2.voice) GL2.voice.speak("Nachricht von " + ((window.GL_CONFIG || {}).TEACHER_NAME_DATIV || "der Lehrperson") + ": " + msg, "info", [B.g.querySelector(".glitch")]);
     const reset = () => { B.say.querySelector(".buddy-name").textContent = "gLiTCh"; };
     setTimeout(() => { const ok = B.say.querySelector(".buddy-act button"); if (ok) ok.addEventListener("click", reset); }, 0);
     try { const ac = new (window.AudioContext || window.webkitAudioContext)(); [659, 880].forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f; g.gain.value = .04; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + i * .12); o.stop(ac.currentTime + i * .12 + .1); }); } catch (e) { /* ohne Ton */ }
@@ -118,7 +122,7 @@
     /* Kurze Reaktion auf etwas, das gerade passiert ist */
     react(kind, text) {
       const M = { ok: "happy", new: "love", lock: "hmm", wow: "shock", cool: "cool", sad: "sad" };
-      say(text, M[kind] || "happy", kind === "lock" ? 4200 : 3200);
+      say(text, M[kind] || "happy", kind === "lock" ? 4200 : 3200, null, "tap");
     },
     el: () => B.el
   };

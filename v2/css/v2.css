@@ -295,6 +295,9 @@ small { color: var(--muted); }
 .acc .glitch { width: 64px; height: 64px; }
 .acc > div { display: grid; }
 
+.sel { min-height: 44px; max-width: 100%; padding: 8px 12px; border-radius: 12px; background: #120530; border: 2px solid var(--line2); color: #fff; font: 700 .92rem var(--f-body); }
+.sel:focus-visible { outline: 3px solid var(--cyan); }
+
 /* ---------- gLiTCh, der Begleiter ---------- */
 .buddy { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; --bs: 96px; }
 html[data-buddy="klein"] .buddy { --bs: 70px; }
@@ -302,6 +305,7 @@ html[data-buddy="gross"] .buddy { --bs: 130px; }
 .buddy-g { all: unset; pointer-events: auto; cursor: pointer; position: relative; width: var(--bs); height: var(--bs); touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .buddy-g .glitch { width: 100%; height: 100%; position: relative; z-index: 1; animation: bob 2.6s ease-in-out infinite; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
 .buddy-g:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px; border-radius: 20px; }
+.glitch.talking svg { animation: talkbob .26s ease-in-out infinite; }
 .buddy-g.hop .glitch { animation: hop .5s cubic-bezier(.3, 1.6, .5, 1), bob 2.6s ease-in-out .5s infinite; }
 .buddy-shadow { position: absolute; left: 18%; right: 18%; bottom: -4px; height: 10px; border-radius: 50%; background: rgba(0, 0, 0, .45); filter: blur(3px); }
 .buddy-z { position: absolute; right: -4px; top: -6px; font: 400 1.1rem var(--f-pix); color: var(--cyan); opacity: 0; }
@@ -333,6 +337,7 @@ body[data-view="room"] .buddy { display: none; }
 /* ---------- Bewegung ---------- */
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5%); } }
 @keyframes hop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-22%) scale(1.04, .96); } 100% { transform: translateY(0) scale(1); } }
+@keyframes talkbob { 50% { transform: translateY(-2%) scale(1.02, .98); } }
 @keyframes pop { 0% { transform: scale(.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }

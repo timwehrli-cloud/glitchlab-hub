@@ -143,6 +143,7 @@
     const p = $(".r2-say"), g = $(".r2-g .glitch"); if (!p) return;
     p.textContent = text; p.hidden = false; p.classList.remove("pop"); void p.offsetWidth; p.classList.add("pop");
     if (g && !g.dataset.emo) g.innerHTML = gsvg(mood, GL2.outfit());
+    if (GL2.voice) GL2.voice.speak(text, "tap", [$(".r2-g .glitch")]);
     clearTimeout(sayT); sayT = setTimeout(() => { p.hidden = true; const gg = $(".r2-g .glitch"); if (gg && !gg.dataset.emo) gg.innerHTML = gsvg("happy", GL2.outfit()); }, 3600 + Math.min(3000, text.length * 25));
   }
   const shake = el => el && el.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 });

@@ -80,5 +80,5 @@
 
   /* eigene Skins aus hochgeladenen Modulen und Belohnungs-Paketen */
   const addSkins = list => (list || []).forEach(x => { if (!x || !/^#[0-9a-f]{6}$/i.test(x.base || "")) return; const i = SKINS.findIndex(y => y.id === x.id); const sh = shades(x.base); const v = Object.assign({ light: sh.light, dark: sh.dark, hi: sh.hi }, x); if (i >= 0) SKINS[i] = v; else SKINS.push(v); });
-  window.GLGlitch = { svg, shades, SKINS, addSkins };
+  window.GLGlitch = { svg, shades, SKINS, addSkins, MOUTH };   // MOUTH: Münder für die Sprechanimation in Glitchlab 2.0
 })();

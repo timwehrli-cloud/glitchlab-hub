@@ -128,7 +128,7 @@
       if (!res) return;
       S.token = res.token; store.set("glhub.token", S.token); store.set("glhub.loginAt", Date.now());
       await GL2.loadMe(); go({ name: "home" });
-      setTimeout(() => GL2.buddy.say(`Willkommen in Glitchlab 2.0, ${kid.first_name}! Ich bin ab jetzt immer bei dir.`, "love", 5000), 500);
+      setTimeout(() => GL2.buddy.say(`Willkommen in Glitchlab 2.0, ${kid.first_name}! Ich bin ab jetzt immer bei dir.`, "love", 5000, null, "tap"), 500);
       GL2.loadLib().catch(() => {});
     });
   }
@@ -180,7 +180,7 @@
         const res = await pinPad(kid, `${kid.first_name}, bist du es?`, "Gib zur Bestätigung deine drei Bilder ein.");
         if (!res) return;
         S.team.push({ token: res.token, student: GL2.nameFix(res.student) }); GL2.saveTeam(); GL2.refresh();
-        render(); GL2.buddy.say(`${kid.first_name} ist jetzt im Team. Ihr sammelt zusammen Sterne!`, "love");
+        render(); GL2.buddy.say(`${kid.first_name} ist jetzt im Team. Ihr sammelt zusammen Sterne!`, "love", 5200, null, "tap");
       }));
   }
 
@@ -279,6 +279,7 @@
     const seg = (key, opts) => `<div class="seg" role="radiogroup">${opts.map(([v, t]) => `<button type="button" role="radio" class="seg-b${P[key] === v ? " on" : ""}" aria-checked="${P[key] === v}" data-pref="${key}" data-val="${v}">${t}</button>`).join("")}</div>`;
     const tog = (key, on, t, sub) => `<label class="tog"><span><b>${t}</b>${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" data-tog="${key}" ${on ? "checked" : ""}><i aria-hidden="true"></i></label>`;
     const bgs = GL2.siteBgs(T);
+    const voiceList = GL2.voice ? GL2.voice.list() : [], curVoice = GL2.voice && GL2.voice.current();
     app.innerHTML = GL2.topbar() + `<main class="wrap settings" id="main">
       <div class="page-h"><button type="button" class="btn small" data-go="home">← Start</button><h1>Einstellungen</h1></div>
       <div class="set-grid">
@@ -286,6 +287,17 @@
           <div class="set-row"><span><b>Wie viel soll gLiTCh reden?</b><small>Antippen geht immer.</small></span>${seg("talk", [["viel", "Viel"], ["normal", "Normal"], ["wenig", "Wenig"]])}</div>
           <div class="set-row"><span><b>Wie gross?</b></span>${seg("size", [["klein", "Klein"], ["normal", "Normal"], ["gross", "Gross"]])}</div>
           <div class="set-row"><span><b>Ausprobieren</b><small>Lange drücken zeigt dein Emote.</small></span><div class="row"><button type="button" class="btn small" data-try="say">💬 Sprechen</button><button type="button" class="btn small" data-try="emote">✨ Emote</button></div></div>
+        </section>
+        <section class="card set-sec"><h2><span aria-hidden="true">🗣️</span> gLiTChs Stimme</h2>
+          ${GL2.voice && GL2.voice.ok ? `
+          <div class="set-row"><span><b>Wann spricht gLiTCh laut?</b><small>«Beim Antippen»: nur wenn du etwas machst. Nachrichten der Lehrperson liest er immer vor.</small></span>${seg("voice", [["immer", "Immer"], ["tippen", "Beim Antippen"], ["aus", "Aus"]])}</div>
+          <div class="set-row"><span><b>Klang</b></span>${seg("voiceClang", [["roboter", "🤖 Roboter"], ["normal", "Normal"], ["hell", "Hell"]])}</div>
+          <div class="set-row"><span><b>Tempo</b></span>${seg("voiceTempo", [["langsam", "Langsam"], ["normal", "Normal"], ["schnell", "Schnell"]])}</div>
+          ${voiceList.length > 1 ? `<label class="set-row" for="voiceSel"><span><b>Stimme</b><small>Stimmen, die auf diesem Gerät installiert sind</small></span>
+            <select id="voiceSel" class="sel"><option value="">Automatisch${curVoice ? ` (${esc(curVoice.name)})` : ""}</option>${voiceList.map(v => `<option value="${esc(v.name)}"${P.voiceName === v.name ? " selected" : ""}>${esc(v.name)} · ${esc(v.lang)}</option>`).join("")}</select></label>` : ""}
+          ${voiceList.length ? "" : `<p class="hint">Auf diesem Gerät ist keine deutsche Stimme installiert. Auf dem iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch.</p>`}
+          <div class="row"><button type="button" class="btn small primary" data-try="voice">▶ Stimme anhören</button></div>`
+          : `<p class="hint">Dieser Browser kann leider nicht sprechen. Auf dem iPad mit Safari geht es.</p>`}
         </section>
         <section class="card set-sec"><h2><span aria-hidden="true">🎛️</span> Bildschirm und Ton</h2>
           ${tog("sound", P.sound, "Ton", "Geräusche bei Emotes und Spielen")}
@@ -308,11 +320,13 @@
       </div>
     </main>${footer()}`;
     GL2.bindTop();
-    $$("[data-pref]").forEach(b => b.onclick = () => { GL2.setPref(b.dataset.pref, b.dataset.val); if (b.dataset.pref === "talk") GL2.buddy.schedule(); viewSettings(); if (b.dataset.pref === "size") GL2.buddy.say("So gross bin ich jetzt!", "cool", 2000); });
+    $$("[data-pref]").forEach(b => b.onclick = () => { GL2.setPref(b.dataset.pref, b.dataset.val); if (b.dataset.pref === "talk") GL2.buddy.schedule(); viewSettings(); if (b.dataset.pref === "size") GL2.buddy.say("So gross bin ich jetzt!", "cool", 2000, null, "tap"); if (b.dataset.pref === "voiceClang" || b.dataset.pref === "voiceTempo") GL2.buddy.say("So klinge ich jetzt.", "wink", 2500, null, "tap"); if (b.dataset.pref === "voice" && b.dataset.val === "aus") GL2.voice.hush(); });
     $$("[data-tog]").forEach(c => c.onchange = () => GL2.setPref(c.dataset.tog, c.checked));
-    $("[data-try=say]").onclick = () => GL2.buddy.say("Hoi! So klinge ich. Na ja, so sehe ich aus, wenn ich rede. 😄", "wink");
+    $("[data-try=say]").onclick = () => GL2.buddy.say(`Hoi ${S.me.student.first_name}! So klinge ich. Wie gefällt dir meine Stimme?`, "wink", 5200, null, "tap");
     $("[data-try=emote]").onclick = () => GL2.loadLib().then(() => { GL2.refresh(); GL2.syncLab(); GL2.buddy.emote(); }).catch(() => GL2.buddy.emote("w"));
     $("[data-logout]").onclick = logout;
+    const tv = $("[data-try=voice]"); if (tv) tv.onclick = () => { GL2.voice.hush(); const was = GL2.prefs.voice; if (was === "aus") GL2.prefs.voice = "tippen"; GL2.buddy.say(`Hoi ${S.me.student.first_name}! So klinge ich. Gefällt dir meine Stimme?`, "happy", 5200, null, "tap"); GL2.prefs.voice = was; };
+    const vs = $("#voiceSel"); if (vs) vs.onchange = () => { GL2.setPref("voiceName", vs.value); GL2.buddy.say("Das ist meine neue Stimme!", "love", 4000, null, "tap"); };
     $$(".settings [data-addteam]").forEach(b => b.onclick = addTeam);
     $$("[data-sbg]").forEach(b => b.onclick = () => {
       const x = bgs.find(y => y.id === b.dataset.sbg); if (!x) return;
