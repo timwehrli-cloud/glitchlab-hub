@@ -15,8 +15,8 @@ export const HOUSE_LEVELS = [
 export const GOALS = [
   { per: 15, id: "lamps", n: "Strassenlampen", ic: "🏮" }, { per: 40, id: "fountain", n: "Brunnen", ic: "⛲" }, { per: 70, id: "park", n: "Park mit Bäumen", ic: "🌳" },
   { per: 100, id: "playground", n: "Spielplatz", ic: "🛝" }, { per: 140, id: "kiosk", n: "Kiosk", ic: "🏪" }, { per: 190, id: "hall", n: "Rathaus", ic: "🏛️" },
-  { per: 250, id: "school", n: "Schulhaus", ic: "🏫" }, { per: 320, id: "station", n: "Bahnhof mit Zug", ic: "🚂" }, { per: 400, id: "wheel", n: "Riesenrad", ic: "🎡" },
-  { per: 500, id: "observatory", n: "Sternwarte", ic: "🔭" }, { per: 620, id: "rocket", n: "Rakete", ic: "🚀" }, { per: 800, id: "fireworks", n: "Feuerwerk", ic: "🎆" }
+  { per: 250, id: "school", n: "Schulhaus Gartenhof", ic: "🏫" }, { per: 300, id: "gym", n: "Turnhalle Gartenhof", ic: "🏀" }, { per: 360, id: "station", n: "Bahnhof mit Zug", ic: "🚂" },
+  { per: 440, id: "wheel", n: "Riesenrad", ic: "🎡" }, { per: 540, id: "observatory", n: "Sternwarte", ic: "🔭" }, { per: 660, id: "rocket", n: "Rakete", ic: "🚀" }, { per: 820, id: "fireworks", n: "Feuerwerk", ic: "🎆" }
 ];
 /* Haus-Skins: freigeschaltet ab so vielen eigenen Sternen */
 export const SKINS = [
@@ -80,7 +80,7 @@ export function mountTown(host, api) {
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
     });
   }
-  const labelTex = (text, color) => canvasTex(256, 64, (g, w, h) => { g.font = "800 34px 'Bricolage Grotesque', system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 7; g.strokeStyle = "#12052A"; g.lineJoin = "round"; g.strokeText(text, w / 2, h / 2); g.fillStyle = color || "#fff"; g.fillText(text, w / 2, h / 2); });
+  const labelTex = (text, color) => canvasTex(text.length > 9 ? 640 : 256, 64, (g, w, h) => { g.font = "800 34px 'Bricolage Grotesque', system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 7; g.strokeStyle = "#12052A"; g.lineJoin = "round"; g.strokeText(text, w / 2, h / 2); g.fillStyle = color || "#fff"; g.fillText(text, w / 2, h / 2); });
 
   /* ---------- Boden, Ring-Strasse, Platz ---------- */
   const grassTex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#1F5A3C"; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < .5 ? "#245F42" : "#1A4F34"; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); } });
@@ -237,12 +237,63 @@ export function mountTown(host, api) {
     /* Rutsche */ g.add(at(cyl(.08, .08, 2.2, mat("#8E86B0"), 6), -1.6, 1.1, -1)); g.add(at(cyl(.08, .08, 2.2, mat("#8E86B0"), 6), -1.6, 1.1, -1.6)); g.add(at(box(.9, .1, .9, mat("#FFC21A")), -1.6, 2.2, -1.3)); const sl = box(.7, .08, 3, mat("#FF2BD6")); sl.rotation.x = -.6; at(sl, -1.6, 1.3, .1); g.add(sl); for (let k = 0; k < 5; k++) g.add(at(box(.6, .05, .1, mat("#eee")), -1.6, .4 + k * .4, -2 + k * .1));
     /* Schaukel */ [[1.2, -1.2], [2.4, -1.2]].forEach(([x, z]) => { const l = cyl(.06, .06, 2.4, mat("#00E5FF"), 6); at(l, x, 1.2, z); g.add(l); }); g.add(at(box(1.4, .08, .08, mat("#00E5FF")), 1.8, 2.4, -1.2)); for (let k = 0; k < 2; k++) { const sw = new THREE.Group(); sw.position.set(1.45 + k * .7, 2.4, -1.2); [-.2, .2].forEach(o => sw.add(at(cyl(.02, .02, 1.6, mat("#eee"), 4), o, -.8, 0))); sw.add(at(box(.5, .06, .25, mat("#FFC21A")), 0, -1.6, 0)); sw.userData.phase = k * 1.5; g.add(sw); swings.push(sw); }
     /* Sandkasten-Burg und Wippe */ g.add(at(cyl(.5, .6, .5, mat("#D9C68A"), 8), 1, .25, 1.6)); g.add(at(cone(.6, .5, mat("#D9C68A"), 8), 1, .75, 1.6)); const see = box(2.4, .08, .3, mat("#3CFF7A")); at(see, -.5, .5, 1.8); see.rotation.z = .25; g.add(see); see.userData.wippe = true; swings.push(see); g.add(at(box(.3, .5, .3, mat("#8E86B0")), -.5, .25, 1.8));
-    g.position.set(ri * .72, 0, -ri * .72); scene.add(g); }
-  if (reached.includes("kiosk")) { const g = new THREE.Group(); g.add(at(box(2.6, 2, 2, mat("#F4A261")), 0, 1, 0)); g.add(at(box(2.8, .12, 2.2, mat("#5C3A1E")), 0, 2.05, 0)); const aw = box(3, .06, 1.2, mat("#E63946")); at(aw, 0, 1.75, 1.5); aw.rotation.x = .25; g.add(aw); for (let k = 0; k < 5; k++) g.add(at(box(.3, .06, 1.2, mat("#fff")), -1.2 + k * .6, 1.76, 1.5).rotateX(.25)); g.add(at(box(2, .8, .06, winMat), 0, 1.25, 1.02)); g.add(at(box(2.2, .1, .5, mat("#5C3A1E")), 0, .85, 1.2)); ["#FF2BD6", "#3CFF7A", "#FFC21A", "#00E5FF"].forEach((c, k) => g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), mat(c)), -.6 + k * .4, .98, 1.25))); const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("KIOSK", "#FFC21A"), transparent: true })); sg.scale.set(2.4, .6, 1); sg.position.set(0, 2.5, 0); g.add(sg); g.position.set(-ri * .72, 0, ri * .72); g.rotation.y = Math.PI / 4; scene.add(g); }
+    g.position.set(ri * .2, 0, -ri * .58); scene.add(g); }
+  if (reached.includes("kiosk")) { const g = new THREE.Group(); g.add(at(box(2.6, 2, 2, mat("#F4A261")), 0, 1, 0)); g.add(at(box(2.8, .12, 2.2, mat("#5C3A1E")), 0, 2.05, 0)); const aw = box(3, .06, 1.2, mat("#E63946")); at(aw, 0, 1.75, 1.5); aw.rotation.x = .25; g.add(aw); for (let k = 0; k < 5; k++) g.add(at(box(.3, .06, 1.2, mat("#fff")), -1.2 + k * .6, 1.76, 1.5).rotateX(.25)); g.add(at(box(2, .8, .06, winMat), 0, 1.25, 1.02)); g.add(at(box(2.2, .1, .5, mat("#5C3A1E")), 0, .85, 1.2)); ["#FF2BD6", "#3CFF7A", "#FFC21A", "#00E5FF"].forEach((c, k) => g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), mat(c)), -.6 + k * .4, .98, 1.25))); const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("KIOSK", "#FFC21A"), transparent: true })); sg.scale.set(2.4, .6, 1); sg.position.set(0, 2.5, 0); g.add(sg); g.position.set(ri * 1.0, 0, ri * .35); g.rotation.y = -Math.PI / 3; scene.add(g); }
   if (reached.includes("hall")) { const g = new THREE.Group(), w = mat("#E9E2FF"), d = mat("#5B36C2"); g.add(at(box(5, 2.6, 3.2, w), 0, 1.3, 0)); const r = cone(Math.hypot(5, 3.2) / 2 + .2, 1.6, d, 4); r.rotation.y = Math.PI / 4; at(r, 0, 3.4, 0); g.add(r); g.add(at(box(1.4, 2.2, 1.4, w), 0, 5.2, 0)); g.add(at(cone(1.1, 1.3, d, 4), 0, 6.9, 0).rotateY(Math.PI / 4)); [-1.6, 0, 1.6].forEach(x => g.add(at(cyl(.15, .15, 2.4, w, 8), x, 1.2, 1.75))); g.add(at(box(.9, 1.4, .1, mat("#5C3A1E")), 0, .7, 1.62)); const clock = new THREE.Mesh(new THREE.CircleGeometry(.4, 16), mat("#FFC21A", { emissive: "#FFB000", emissiveIntensity: .6 })); at(clock, 0, 5.4, .72); g.add(clock); g.position.set(0, 0, -ri); scene.add(g); }
-  if (reached.includes("school")) { const g = new THREE.Group(), w = mat("#F4D35E"), rf = mat("#C8553D"); g.add(at(box(6, 2.9, 2.6, w), 0, 1.45, 0)); const r = new THREE.Mesh(new THREE.CylinderGeometry(0, Math.hypot(6, 2.6) / 2 + .3, 1.3, 4), rf); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, .55); at(r, 0, 3.5, 0); r.castShadow = true; g.add(r); for (let k = 0; k < 4; k++) [0, 1].forEach(f => g.add(at(box(.6, .6, .06, winMat), -2.2 + k * 1.45, .9 + f * 1.3, 1.33))); g.add(at(box(.8, 1.3, .1, mat("#5C3A1E")), 0, .65, 1.32)); g.add(at(box(.6, .6, .6, mat("#2A1560")), 2, 3.7, 0)); g.add(at(new THREE.Mesh(new THREE.SphereGeometry(.22, 8, 6), mat("#FFC21A", { metalness: .6, roughness: .3 })), 2, 3.7, .32)); g.add(at(cyl(.03, .03, 2, mat("#eee"), 6), -2.5, 4.6, .6)); g.add(at(box(.9, .5, .02, mat("#E63946")), -2.05, 5.3, .6)); g.add(at(box(.5, .12, .02, mat("#fff")), -2.05, 5.3, .61)); g.add(at(box(.12, .5, .02, mat("#fff")), -2.05, 5.3, .61)); const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("SCHULE", "#fff"), transparent: true })); sg.scale.set(2.6, .65, 1); sg.position.set(0, 2.5, 1.5); g.add(sg); g.position.set(0, 0, ri); g.rotation.y = Math.PI; scene.add(g); }
+  /* Schulhaus Gartenhof (Allschwil): langer Flachbau, drei Stockwerke, Glasfronten hinter Bändern aus farbigen Röhren, dunkle Dachkante */
+  const TUBES = ["#2EC4B6", "#3DDC97", "#9BC53D", "#C8C8C8", "#8E8E8E", "#5BC0EB", "#2A9D8F", "#B0B0B0", "#E63946", "#F4A261"];
+  const glassM = new THREE.MeshStandardMaterial({ color: "#A9CCE6", emissive: "#FFE0A0", emissiveIntensity: .55, roughness: .15, metalness: .2 });
+  const slabM = mat("#D9D9DE", { roughness: .7 }), darkM = mat("#2B2B30", { roughness: .6 });
+  function tubeBand(g, w, d, y, k) {   // ein Band aus waagrechten Röhren rund ums Gebäude
+    const n = 6;
+    for (let i = 0; i < n; i++) { const c = mat(TUBES[(k * 3 + i) % TUBES.length], { metalness: .35, roughness: .45 }), yy = y + .12 + i * .13;
+      [[0, d / 2 + .1, w, 0], [0, -d / 2 - .1, w, 0], [w / 2 + .1, 0, d, Math.PI / 2], [-w / 2 - .1, 0, d, Math.PI / 2]].forEach(([x, z, len, ry]) => { const t = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, len + .2, 6), c); t.rotation.z = Math.PI / 2; t.rotation.y = ry; t.position.set(x, yy, z); g.add(t); }); }
+  }
+  function gartenhofSchool(g) {
+    const w = 13, d = 4.6, fh = 1.35, fl = 3;
+    g.add(at(box(w + .4, .25, d + .4, slabM), 0, .12, 0));
+    for (let f = 0; f < fl; f++) {
+      const y0 = .25 + f * fh;
+      const glass = box(w, fh - .25, d, glassM); glass.castShadow = false; at(glass, 0, y0 + (fh - .25) / 2, 0); g.add(glass);
+      /* Stützen und Innenwände, damit es nicht wie ein Glaskasten wirkt */
+      for (let x = -w / 2 + 1; x < w / 2; x += 2.2) g.add(at(box(.25, fh - .25, d - .3, mat("#F1F1F4")), x, y0 + (fh - .25) / 2, 0));
+      g.add(at(box(w + .6, .25, d + .6, slabM), 0, y0 + fh - .12, 0));   // Deckenplatte / Balkon
+      tubeBand(g, w + .2, d + .2, y0 + .05, f);
+    }
+    const top = .25 + fl * fh;
+    g.add(at(box(w + .8, .45, d + .8, darkM), 0, top + .1, 0));   // dunkle Dachkante
+    [-1, 1].forEach(sx => g.add(at(box(.2, 1.2, .2, darkM), sx * (w / 2 - 1.5), top + .9, 0)));   // Technik auf dem Dach
+    g.add(at(box(1.6, .5, 1, mat("#9A9AA0")), -2, top + .55, .4)); g.add(at(box(2.4, .4, 1.2, mat("#9A9AA0")), 2.5, top + .5, -.6));
+    /* Pausenhalle offen in der Mitte (Erdgeschoss) */
+    g.add(at(box(3, fh - .3, d + .2, mat("#1B2A3A")), 0, .25 + (fh - .3) / 2, 0));
+    g.add(at(box(.7, 1.1, .08, mat("#2EC4B6")), 0, .8, d / 2 + .15));
+    /* Pausenplatz mit Bäumen davor */
+    const yard = new THREE.Mesh(new THREE.PlaneGeometry(w + 4, 4.5), mat("#4A4066", { roughness: 1 })); yard.rotation.x = -Math.PI / 2; yard.position.set(0, .011, d / 2 + 2.6); g.add(yard);
+    const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("SCHULHAUS GARTENHOF", "#2EC4B6"), transparent: true })); sg.scale.set(8, .8, 1); sg.position.set(0, top + 2, 0); g.add(sg);
+    return top;
+  }
+  /* Turnhalle Gartenhof: kompakter, hoher Block mit Röhrenfassade und einer Reihe runder Fenster */
+  function gartenhofGym(g) {
+    const w = 6.5, d = 5.5, h = 4.6;
+    g.add(at(box(w + .4, .25, d + .4, slabM), 0, .12, 0));
+    g.add(at(box(w, 1.2, d, glassM), 0, .85, 0));                       // Foyer im Erdgeschoss (Glas)
+    for (let x = -w / 2 + .8; x < w / 2; x += 1.6) g.add(at(box(.25, 1.2, d - .3, mat("#F1F1F4")), x, .85, 0));
+    g.add(at(box(w, h - 1.45, d, mat("#C9CED6", { roughness: .8 })), 0, 1.45 + (h - 1.45) / 2, 0));   // Hallenkörper
+    for (let k = 0; k < 4; k++) tubeBand(g, w + .2, d + .2, 1.45 + k * .78, k + 1);
+    /* runde Fenster auf Zwischenhöhe */
+    for (let x = -w / 2 + .9; x < w / 2 - .3; x += 1.1) { const o = new THREE.Mesh(new THREE.CircleGeometry(.28, 16), mat("#FFE29A", { emissive: "#FFC21A", emissiveIntensity: .9 })); at(o, x, 2.5, d / 2 + .02); g.add(o); const o2 = o.clone(); o2.rotation.y = Math.PI; o2.position.z = -d / 2 - .02; g.add(o2); }
+    g.add(at(box(w + .8, .45, d + .8, darkM), 0, h + .1, 0));
+    g.add(at(box(.9, 1.1, .08, mat("#2EC4B6")), -1, .55, d / 2 + .15));
+    /* Hartplatz mit Toren daneben */
+    const court = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.4), mat("#B8544A", { roughness: 1 })); court.rotation.x = -Math.PI / 2; court.position.set(w / 2 + 3.2, .011, 0); g.add(court);
+    [[-1, 0], [1, 0]].forEach(([sx]) => { const x = w / 2 + 3.2 + sx * 2.2; g.add(at(box(.06, .9, 1.2, mat("#fff")), x, .45, 0)); });
+    const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("TURNHALLE", "#3DDC97"), transparent: true })); sg.scale.set(6, .6, 1); sg.position.set(0, h + 1.5, 0); g.add(sg);
+    return h;
+  }
+  if (reached.includes("school")) { const g = new THREE.Group(); gartenhofSchool(g); g.position.set(0, 0, ri + 1.2); g.rotation.y = Math.PI; scene.add(g); }
+  if (reached.includes("gym")) { const g = new THREE.Group(); gartenhofGym(g); g.position.set(-ri * 1.05, 0, ri * .55); g.rotation.y = Math.PI * .75; scene.add(g); }
   let train = null, trainR = 0;
-  if (reached.includes("station")) { const g = new THREE.Group(); g.add(at(box(3.4, .4, 1.6, mat("#8E86B0")), 0, .2, -1)); g.add(at(box(2.4, 1.8, 1.2, mat("#C8553D")), 0, 1.3, -1.2)); g.add(at(box(3.2, .1, 2, mat("#2A1560")), 0, 2.3, -1)); [-1.4, 1.4].forEach(x => g.add(at(cyl(.06, .06, 2, mat("#2A1560"), 6), x, 1.4, -.2))); g.add(at(box(.6, 1.2, .06, winMat), -.6, 1.1, -.58)); g.add(at(box(.6, .9, .06, mat("#5C3A1E")), .6, .85, -.58)); const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("BAHNHOF", "#fff"), transparent: true })); sg.scale.set(2.6, .65, 1); sg.position.set(0, 2.9, -1); g.add(sg); g.position.set(ri * .72, 0, ri * .72); g.rotation.y = -Math.PI / 4 + Math.PI; scene.add(g);
+  if (reached.includes("station")) { const g = new THREE.Group(); g.add(at(box(3.4, .4, 1.6, mat("#8E86B0")), 0, .2, -1)); g.add(at(box(2.4, 1.8, 1.2, mat("#C8553D")), 0, 1.3, -1.2)); g.add(at(box(3.2, .1, 2, mat("#2A1560")), 0, 2.3, -1)); [-1.4, 1.4].forEach(x => g.add(at(cyl(.06, .06, 2, mat("#2A1560"), 6), x, 1.4, -.2))); g.add(at(box(.6, 1.2, .06, winMat), -.6, 1.1, -.58)); g.add(at(box(.6, .9, .06, mat("#5C3A1E")), .6, .85, -.58)); const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex("BAHNHOF", "#fff"), transparent: true })); sg.scale.set(2.6, .65, 1); sg.position.set(0, 2.9, -1); g.add(sg); g.position.set(ri * .8, 0, -ri * .78); g.rotation.y = Math.PI / 4 + Math.PI; scene.add(g);
     /* Gleis um die ganze Stadt, Zug fährt im Kreis */ trainR = R + 2.6; const track = new THREE.Mesh(new THREE.RingGeometry(trainR - .35, trainR + .35, 96), mat("#4A4066", { roughness: 1 })); track.rotation.x = -Math.PI / 2; track.position.y = .015; scene.add(track); [-.22, .22].forEach(o => { const rail = new THREE.Mesh(new THREE.RingGeometry(trainR + o - .03, trainR + o + .03, 96), mat("#B8C1D9", { metalness: .5 })); rail.rotation.x = -Math.PI / 2; rail.position.y = .02; scene.add(rail); });
     train = new THREE.Group(); const loco = new THREE.Group(); loco.add(at(box(1.3, .7, .7, mat("#2A1560")), 0, .55, 0)); loco.add(at(cyl(.3, .3, 1, mat("#E63946"), 10).rotateZ(Math.PI / 2), -.1, .7, 0)); loco.add(at(box(.6, .9, .7, mat("#E63946")), .5, .75, 0)); loco.add(at(cyl(.1, .14, .5, mat("#2A1560"), 8), -.4, 1.2, 0)); [-.4, .4].forEach(x => [-.38, .38].forEach(z => loco.add(at(cyl(.18, .18, .08, mat("#FFC21A"), 10).rotateX(Math.PI / 2), x, .2, z)))); train.add(loco); for (let k = 1; k <= 3; k++) { const w = new THREE.Group(); w.add(at(box(1.2, .6, .7, mat(["#00E5FF", "#3CFF7A", "#FF2BD6"][k - 1])), 0, .5, 0)); w.add(at(box(1.3, .05, .75, mat("#eee")), 0, .82, 0)); [-.35, .35].forEach(x => [-.38, .38].forEach(z => w.add(at(cyl(.15, .15, .08, mat("#2A1560"), 10).rotateX(Math.PI / 2), x, .17, z)))); w.position.x = -k * 1.45; train.add(w); } scene.add(train); }
   let wheel = null;
