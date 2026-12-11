@@ -11,7 +11,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 const ROOM = 4;          // halbe Zimmerbreite (Boden von -4 bis 4)
 const WALL_H = 4.2;
 const SNAP = .25;
-const LAYOUT_V = 1;
+const LAYOUT_V = 2;
+const PX = .048;         // 1 Einheit im 2D-Zimmer (160 × 100) = so viel im 3D-Zimmer
 
 /* Standard-Einrichtung: x, z, Drehung (in Viertelsdrehungen) */
 const DEFAULT = {
@@ -153,6 +154,7 @@ export function mount(host, api) {
     scene.add(g);
   });
 
+  const shadowTex = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
   /* ---------- Möbel ---------- */
   const items = {}, hitboxes = [];
   function furniture(id, name, build, opts = {}) {
@@ -234,14 +236,93 @@ export function mount(host, api) {
     g.add(at(box(.5, .3, .3, mat("#00E5FF")), .3, 1.73, .05));
   }, { spot: [.9, .3], act: "shelf" });
 
-  /* Einrichtung laden */
-  const LKEY = "gl2.room3d." + (api.kidId || "x");
-  function applyLayout(L) {
-    Object.entries(items).forEach(([id, g]) => { const p = (L && L[id]) || DEFAULT[id]; if (!p) return; g.position.set(p[0], 0, p[1]); g.rotation.y = -(p[2] || 0) * Math.PI / 2; });
+  /* ---------- Möbel aus dem 2D-Zimmer als Pappaufsteller ----------
+     stand = steht am Boden und dreht sich zur Kamera · wall = hängt an der Wand
+     floor = liegt am Boden (Teppich) · ceil = hängt oben im Raum (Decke) */
+  const cuts = []; let cutN = 0;
+  const TYPE = { wand: "wall", teppich: "floor", decke: "ceil" };
+  const START = { links: [-1.1, -2.5], rechts: [2.7, .3], deko: [2.6, 2.5], teppich: [1.7, 1.2], wand: ["back", 2.55], decke: [.6, .6] };
+  function cutTex(it) {
+    const [bx, by, bw, bh] = it.box, sc = 8;
+    const svg = `<svg viewBox="${bx - 1} ${by - 1} ${bw + 2} ${bh + 2}" shape-rendering="crispEdges">${it.svg}</svg>`;
+    return svgToCanvas(svg, Math.round((bw + 2) * sc), Math.round((bh + 2) * sc)).then(c => {
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+    });
   }
-  let layout = null; try { const raw = JSON.parse(localStorage.getItem(LKEY) || "null"); if (raw && raw.v === LAYOUT_V) layout = raw.items; } catch (e) { /* egal */ }
+  function wallPlace(g, wall, pos) {
+    const w = g.userData.w, lim = ROOM - w / 2 - .1, y = THREE.MathUtils.clamp(g.userData.wy || 2.3, g.userData.h / 2 + .3, WALL_H - g.userData.h / 2 - .2);
+    g.userData.wall = wall; g.userData.wy = y;
+    if (wall === "left") { g.position.set(-ROOM + .04, y, THREE.MathUtils.clamp(pos, -lim, lim)); g.rotation.y = Math.PI / 2; }
+    else { g.position.set(THREE.MathUtils.clamp(pos, -lim, lim), y, -ROOM + .04); g.rotation.y = 0; }
+  }
+  function addCut(itemId, place) {
+    const it = (api.roomItems || []).find(x => x.id === itemId); if (!it || !it.box) return null;
+    const [, , bw, bh] = it.box, w = (bw + 2) * PX, h = (bh + 2) * PX, type = TYPE[it.slot] || "stand";
+    const g = new THREE.Group(); g.name = "cut_" + (++cutN);
+    const m = new THREE.MeshStandardMaterial({ transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: .85, opacity: 0 });
+    /* Teppiche sind im 2D-Zimmer schräg von vorne gezeichnet: am Boden etwas «aufziehen», damit sie wie von oben aussehen */
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, type === "floor" ? Math.max(h, w * .6) : h), m);
+    plane.userData.root = g; plane.userData.cutPlane = true;
+    if (type === "floor") { plane.rotation.x = -Math.PI / 2; plane.position.y = .02; plane.receiveShadow = true; }
+    else if (type === "ceil") { plane.position.y = WALL_H - .1 - h / 2; }
+    else if (type === "stand") { plane.position.y = h / 2; plane.castShadow = true; }
+    g.add(plane);
+    if (type === "stand") { const sh = new THREE.Mesh(new THREE.PlaneGeometry(w * .85, Math.min(1, w * .45)), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .014; g.add(sh); }
+    if (type === "ceil") { const cord = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .2), mat("#E9E2FF")); cord.position.y = WALL_H - .1; g.add(cord); }
+    g.userData = { id: g.name, item: it.id, name: it.n, cut: true, type, flat: type === "floor", act: "cut", w, h };
+    cutTex(it).then(tex => {
+      m.map = tex; m.opacity = 1; m.needsUpdate = true;
+      if (type === "stand") plane.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .35 });
+    });
+    scene.add(g); cuts.push(g); hitboxes.push(plane);
+    const pl = place || START[it.slot] || [0, 2];
+    if (type === "wall") { g.userData.wy = pl.wy; wallPlace(g, pl.wall || pl[0] || "back", pl.pos ?? pl[1] ?? 0); }
+    else g.position.set(pl.x ?? pl[0], 0, pl.z ?? pl[1]);
+    return g;
+  }
+  function removeCut(g) {
+    const i = cuts.indexOf(g); if (i < 0) return;
+    cuts.splice(i, 1); const hb = hitboxes.findIndex(h => h.userData.root === g); if (hb >= 0) hitboxes.splice(hb, 1);
+    scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map && o.userData.cutPlane) o.material.map.dispose(); o.material.dispose(); } });
+  }
+  /* freier Platz am Boden: möglichst weit weg von allem anderen */
+  function freeSpot(pref, minD) {
+    const others = Object.values(items).filter(g => !g.userData.flat).map(g => [g.position.x, g.position.z]).concat(cuts.filter(g => g.userData.type !== "wall").map(g => [g.position.x, g.position.z]));
+    const ok = (x, z) => others.every(([ox, oz]) => Math.hypot(ox - x, oz - z) >= minD);
+    if (pref && ok(pref[0], pref[1])) return pref;
+    let best = null, bestD = -1;
+    for (let x = -3; x <= 3; x += .5) for (let z = -3; z <= 3.2; z += .5) {
+      const d = Math.min(...others.map(([ox, oz]) => Math.hypot(ox - x, oz - z)), 9) - Math.hypot(x - (pref ? pref[0] : 0), z - (pref ? pref[1] : 0)) * .05;
+      if (d > bestD) { bestD = d; best = [x, z]; }
+    }
+    return best || pref || [0, 2];
+  }
+  /* Laufziel vor einem Pappaufsteller */
+  function cutSpot(g) {
+    const u = g.userData, p = g.position;
+    if (u.type === "wall") return u.wall === "left" ? [-ROOM + 1.1, p.z] : [p.x, -ROOM + 1.1];
+    if (u.type === "floor" || u.type === "ceil") return [p.x + .3, p.z + .3];
+    return [p.x + .6, p.z + .9];
+  }
+
+  /* ---------- Einrichtung laden und speichern ---------- */
+  const LKEY = "gl2.room3d." + (api.kidId || "x");
+  function startCuts() {   // die Möbel, die im 2D-Zimmer gerade stehen
+    Object.entries(api.equipped || {}).forEach(([slot, id]) => { if (id) addCut(id); });
+  }
+  function applyLayout(L) {
+    Object.entries(items).forEach(([id, g]) => { const p = (L && L.items && L.items[id]) || DEFAULT[id]; if (!p) return; g.position.set(p[0], 0, p[1]); g.rotation.y = -(p[2] || 0) * Math.PI / 2; });
+    cuts.slice().forEach(removeCut);
+    if (L && Array.isArray(L.cuts)) L.cuts.forEach(c => { if ((api.roomItems || []).some(x => x.id === c.item && x.open)) addCut(c.item, c); });
+    else startCuts();
+  }
+  let layout = null; try { const raw = JSON.parse(localStorage.getItem(LKEY) || "null"); if (raw && raw.v === LAYOUT_V) layout = raw; else if (raw && raw.items) layout = { items: raw.items }; } catch (e) { /* egal */ }
   applyLayout(layout);
-  const saveLayout = () => { const L = {}; Object.entries(items).forEach(([id, g]) => { L[id] = [g.position.x, g.position.z, Math.round(-g.rotation.y / (Math.PI / 2)) % 4]; }); try { localStorage.setItem(LKEY, JSON.stringify({ v: LAYOUT_V, items: L })); } catch (e) { /* egal */ } };
+  const saveLayout = () => {
+    const L = {}; Object.entries(items).forEach(([id, g]) => { L[id] = [g.position.x, g.position.z, ((Math.round(-g.rotation.y / (Math.PI / 2)) % 4) + 4) % 4]; });
+    const C = cuts.map(g => g.userData.type === "wall" ? { item: g.userData.item, wall: g.userData.wall, pos: g.userData.wall === "left" ? g.position.z : g.position.x, wy: g.userData.wy } : { item: g.userData.item, x: g.position.x, z: g.position.z });
+    try { localStorage.setItem(LKEY, JSON.stringify({ v: LAYOUT_V, items: L, cuts: C })); } catch (e) { /* egal */ }
+  };
 
   /* ---------- gLiTCh als Papierfigur ---------- */
   const TEX = 288;
@@ -250,7 +331,6 @@ export function mount(host, api) {
   const gMat = new THREE.SpriteMaterial({ transparent: true, alphaTest: .05, opacity: 0 });
   const glitch = new THREE.Sprite(gMat); glitch.center.set(.5, .06); glitch.scale.set(1.7, 1.7, 1);
   const gRoot = new THREE.Group(); gRoot.add(glitch); scene.add(gRoot); gRoot.position.set(1.2, 0, 1.6);
-  const shadowTex = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
   const gShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .7), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
   gShadow.rotation.x = -Math.PI / 2; gShadow.position.y = .015; gRoot.add(gShadow);
   const faces = {};
@@ -360,8 +440,8 @@ export function mount(host, api) {
   function setPtr(e) { const r = renderer.domElement.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ptr, camera); }
   const pickItem = () => { const hits = ray.intersectObjects(hitboxes, false); if (!hits.length) return null; const solid = hits.find(h => !h.object.userData.root.userData.flat); return (solid || hits[0]).object.userData.root; };
   const pickGlitch = () => ray.intersectObject(glitch).length > 0;
-  function highlight(g, on) { if (!g) return; g.traverse(o => { if (o.isMesh && !o.userData.hit && o.material && "emissive" in o.material) { if (on) { o.userData.em = o.userData.em ?? o.material.emissive.getHex(); o.userData.ei = o.userData.ei ?? o.material.emissiveIntensity; o.material = o.material.clone(); o.material.emissive.set("#8B5CFF"); o.material.emissiveIntensity = .55; } else if (o.userData.em != null) { o.material.emissive.setHex(o.userData.em); o.material.emissiveIntensity = o.userData.ei; } } }); }
-  function select(g) { if (selected === g) return; highlight(selected, false); selected = g; highlight(g, true); api.onSelect && api.onSelect(g ? g.userData.name : null); }
+  function highlight(g, on) { if (!g) return; if (g.userData.cut) { g.traverse(o => { if (o.userData.cutPlane) { o.material.emissive.set(on ? "#8B5CFF" : "#000000"); o.material.emissiveIntensity = on ? .5 : 0; } }); return; } g.traverse(o => { if (o.isMesh && !o.userData.hit && o.material && "emissive" in o.material) { if (on) { o.userData.em = o.userData.em ?? o.material.emissive.getHex(); o.userData.ei = o.userData.ei ?? o.material.emissiveIntensity; o.material = o.material.clone(); o.material.emissive.set("#8B5CFF"); o.material.emissiveIntensity = .55; } else if (o.userData.em != null) { o.material.emissive.setHex(o.userData.em); o.material.emissiveIntensity = o.userData.ei; } } }); }
+  function select(g) { if (selected === g) return; highlight(selected, false); selected = g; highlight(g, true); api.onSelect && api.onSelect(g ? { name: g.userData.name, cut: !!g.userData.cut } : null); }
 
   const el = renderer.domElement;
   el.addEventListener("pointerdown", e => {
@@ -374,6 +454,7 @@ export function mount(host, api) {
     if (!drag) return; setPtr(e);
     if (!ray.ray.intersectPlane(floorPlane, hit)) return;
     const lim = ROOM - .5, sn = v => Math.round(v / SNAP) * SNAP;
+    if (drag.g.userData.type === "wall") { const dl = hit.x + ROOM, db = hit.z + ROOM; wallPlace(drag.g, dl < db ? "left" : "back", sn(dl < db ? hit.z : hit.x)); return; }
     drag.g.position.x = THREE.MathUtils.clamp(sn(hit.x + drag.dx), -lim, lim);
     drag.g.position.z = THREE.MathUtils.clamp(sn(hit.z + drag.dz), -lim, lim);
   });
@@ -387,6 +468,7 @@ export function mount(host, api) {
     if (edit) { const g = pickItem(); select(g); return; }
     if (pickGlitch()) { state.jump = .55; setFace(moodNow, "glitch"); setTimeout(() => setFace(moodNow), 160); api.onGlitchTap && api.onGlitchTap(); return; }
     const g = pickItem();
+    if (g && g.userData.cut) { const [sx, sz] = cutSpot(g); walkTo(sx, sz, () => { state.jump = .4; say(`«${g.userData.name}»! ${api.lines.r3_item || ""}`, "r3_item", "love"); }); return; }
     if (g && g.userData.act) { const [sx, sz] = spotOf(g); walkTo(sx, sz, () => ACTS[g.userData.act] && ACTS[g.userData.act]()); return; }
     if (ray.ray.intersectPlane(floorPlane, hit)) { walkTo(hit.x, hit.z); mark(hit.x, hit.z); }
   });
@@ -448,6 +530,8 @@ export function mount(host, api) {
     if (state.actT > 0) { state.actT -= dt; drawCode(t * 3); } else if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) drawCode(t);
     if (ringT > 0) { ringT -= dt; ring.material.opacity = Math.max(0, ringT / .8); ring.scale.setScalar(1 + (.8 - ringT)); }
     if (!calm) { sign.material.opacity = .85 + Math.sin(t * 3) * .1 + (Math.random() < .01 ? -.5 : 0); }
+    const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+    for (const g of cuts) if (g.userData.type === "stand" || g.userData.type === "ceil") g.rotation.y = az;
     renderer.render(scene, camera);
     /* Sprechblase mitführen */
     if (!bubble.hidden) { tmpV.set(gRoot.position.x, gRoot.position.y + 1.95 + glitch.position.y, gRoot.position.z).project(camera); bubble.style.left = ((tmpV.x + 1) / 2 * W()) + "px"; bubble.style.top = ((1 - tmpV.y) / 2 * Hh()) + "px"; }
@@ -462,10 +546,18 @@ export function mount(host, api) {
   return {
     say,
     setEdit(on) { edit = on; if (!on) { select(null); saveLayout(); } if (on) { if (state.act === "bed") wakeUp(); state.target = null; } },
-    rotateSelected() { if (selected) { selected.rotation.y -= Math.PI / 2; } },
+    rotateSelected() { if (selected && !selected.userData.cut) { selected.rotation.y -= Math.PI / 2; } },
+    addItem(itemId) {
+      const it = (api.roomItems || []).find(x => x.id === itemId); if (!it) return;
+      const slotFree = ["teppich", "wand", "decke"].includes(it.slot) ? freeSpot(START[it.slot], it.slot === "teppich" ? 1.4 : 1) : freeSpot([0, 2.2], 1.1);
+      const g = addCut(itemId, it.slot === "wand" ? { wall: "back", pos: 2.2 - (cuts.filter(c => c.userData.type === "wall").length % 3) * 1.6 } : slotFree);
+      if (g) { select(g); saveLayout(); }
+    },
+    removeSelected() { if (selected && selected.userData.cut) { const g = selected; select(null); removeCut(g); saveLayout(); } },
+    placed: () => cuts.map(g => g.userData.item),
     reset() { applyLayout(null); saveLayout(); },
     refreshLook() { Object.keys(faces).forEach(k => delete faces[k]); Object.keys(texs).forEach(k => { texs[k].dispose(); delete texs[k]; }); faceKey = ""; setMood(moodNow); },
-    screenOf(id) { const g = id === "glitch" ? gRoot : items[id]; if (!g) return null; const v = g.position.clone(); v.y += .5; v.project(camera); return { x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * Hh() }; },
+    screenOf(id) { const g = id === "glitch" ? gRoot : items[id] || cuts.find(c => c.userData.item === id); if (!g) return null; const v = g.position.clone(); v.y += .5; v.project(camera); return { x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * Hh() }; },
     _state() { return { act: state.act, target: !!state.target, lamp: lampLight.intensity, rot: glitch.material.rotation, pos: [gRoot.position.x, gRoot.position.y, gRoot.position.z], dance: state.dance }; },
     stopForTest() { cancelAnimationFrame(raf); raf = -1; },
     renderOnce() { renderer.render(scene, camera); },

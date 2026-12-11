@@ -32,6 +32,23 @@
     return list.slice(0, 4).map(id => (LIB.BADGES.find(b => b.id === id) || {}).art).filter(Boolean);
   }
 
+  /* Möbel aus dem 2D-Zimmer: alle, mit «open» = freigeschaltet */
+  function roomItems() {
+    const R = window.GLAB_R, T = GL2.T; if (!R) return [];
+    return R.ROOM.map(x => ({ id: x.id, n: x.n, slot: x.slot, box: x.box, svg: x.svg, open: GL2.isLP() || (T ? GL2.open.room(x, T) : false), req: x.reqTxt || `ab Level ${(x.lv || 0) + 1}` }));
+  }
+  function equipped() { const r = (S.me.extras || {}).room; return r && Object.keys(r).length ? r : { links: "bett", teppich: "teppichrot" }; }
+  function addSheet() {
+    const R = window.GLAB_R, all = roomItems(), mine = all.filter(x => x.open), placed = room.placed();
+    const slots = (R.ROOM_SLOTS || []).map(s => ({ s, list: mine.filter(x => x.slot === s.id) })).filter(g => g.list.length);
+    const where = { links: "steht am Boden", rechts: "steht am Boden", deko: "steht am Boden", wand: "hängt an der Wand", teppich: "liegt am Boden", decke: "hängt von oben" };
+    GL2.sheet(`<h2>Möbel ins 3D-Zimmer stellen</h2>
+      <p class="muted">Das sind alle Möbel, die du freigeschaltet hast (${mine.length} von ${all.length}). Tipp eins an, dann steht es im Zimmer.</p>
+      ${slots.map(g => `<h3 class="r3-addh">${esc(g.s.n)} <small>· ${where[g.s.id] || ""}</small></h3><div class="r2-grid r3-addgrid">${g.list.map(x => { const n = placed.filter(i => i === x.id).length;
+        return `<button type="button" class="r2-item" data-add3="${esc(x.id)}"><span class="r2-thumb">${R.thumb(R.ROOM.find(y => y.id === x.id))}</span><b>${esc(x.n)}</b><small>${n ? `schon ${n}× im Zimmer` : "antippen"}</small></button>`; }).join("")}</div>`).join("")}`,
+      (ov, close) => ov.querySelectorAll("[data-add3]").forEach(b => b.onclick = () => { close(); room.addItem(b.dataset.add3); room.say(window.GL2_SAY.r3_add, "r3_add", "love"); }));
+  }
+
   GL2.viewRoom3d = async function (app) {
     if (room) { room.destroy(); room = null; }
     app.innerHTML = GL2.topbar() + `<main class="wrap room3d" id="main">
@@ -56,12 +73,16 @@
       room = window.GL2Room3d.mount(stage, {
         svg: mood => G.svg(mood, "#8B5CFF", { outfit: GL2.outfit(), lp: GL2.isLP(), calm: true }),
         talkSvg, diplomas: diplomas(), lines: SAY, kidId: S.me.student.id,
+        roomItems: roomItems(), equipped: equipped(),
         calm: document.documentElement.classList.contains("calm"),
         speak: (text, key) => GL2.voice && GL2.voice.speak(text, "tap", [], key),
         isSpeaking: () => GL2.voice && GL2.voice.isSpeaking(),
         audio: () => GL2.voice && GL2.voice.audio && GL2.voice.audio(),
         onGlitchTap: () => { const x = tips()[tipN++ % tips().length]; room.say(x.t, x.k, ["happy", "wink", "love", "cool"][tipN % 4]); },
-        onSelect: name => { const l = $("#r3Sel"); if (l) l.textContent = name ? `Ausgewählt: ${name}` : "Tippe ein Möbel an und zieh es."; }
+        onSelect: info => {
+          const l = $("#r3Sel"); if (l) l.textContent = info ? `Ausgewählt: ${info.name}` : "Tippe ein Möbel an und zieh es.";
+          const rm = $("[data-rm]"), rot = $("[data-rot]"); if (rm) rm.hidden = !(info && info.cut); if (rot) rot.hidden = !!(info && info.cut);
+        }
       });
       GL2.room3d = room;
     } catch (e) { stage.innerHTML = `<p class="r3-load">3D-Fehler: ${esc(e.message)}</p>`; return; }
@@ -70,8 +91,10 @@
     const editBar = () => {
       room.setEdit(true); room.say(SAY.r3_edit, "r3_edit", "cool");
       bar.innerHTML = `<span class="r3-sel" id="r3Sel">Tippe ein Möbel an und zieh es.</span>
-        <button type="button" class="btn small" data-rot>↻ Drehen</button><button type="button" class="btn small ghost" data-reset>Zurücksetzen</button><button type="button" class="btn small primary" data-done>✓ Fertig</button>`;
+        <button type="button" class="btn small" data-add>➕ Möbel</button><button type="button" class="btn small" data-rot>↻ Drehen</button><button type="button" class="btn small" data-rm hidden>🗑️ Wegräumen</button><button type="button" class="btn small ghost" data-reset>Zurücksetzen</button><button type="button" class="btn small primary" data-done>✓ Fertig</button>`;
       bar.querySelector("[data-rot]").onclick = () => room.rotateSelected();
+      bar.querySelector("[data-add]").onclick = addSheet;
+      bar.querySelector("[data-rm]").onclick = () => { room.removeSelected(); room.say(SAY.r3_remove, "r3_remove", "wink"); };
       bar.querySelector("[data-reset]").onclick = () => room.reset();
       bar.querySelector("[data-done]").onclick = () => { room.setEdit(false); room.say(SAY.r3_saved, "r3_saved", "love"); normalBar(); };
     };

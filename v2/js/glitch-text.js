@@ -61,5 +61,8 @@ window.GL2_SAY = {
   "r3_rug": "Mein Lieblingsteppich! Hier mache ich Hüpfübungen.",
   "r3_shelf": "Meine Sammlung. Der goldene Knoten ist mein Schatz.",
   "r3_edit": "Einrichten! Zieh die Möbel, wohin du willst.",
-  "r3_saved": "Gespeichert. Mein Zimmer sieht super aus!"
+  "r3_saved": "Gespeichert. Mein Zimmer sieht super aus!",
+  "r3_item": "Eines meiner Lieblingsstücke!",
+  "r3_add": "Neues Möbel! Zieh es an den richtigen Platz.",
+  "r3_remove": "Weggeräumt. Ab in den Keller damit."
 };
