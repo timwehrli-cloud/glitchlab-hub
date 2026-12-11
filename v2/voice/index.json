@@ -293,5 +293,20 @@
   "file": "r3_remove-f7ee03.mp3",
   "text": "Weggeräumt. Ab in den Keller damit.",
   "v": 2
+ },
+ "r3_town": {
+  "file": "r3_town-c1b766.mp3",
+  "text": "Willkommen in unserer Klassenstadt! Tipp auf ein Haus, dann besuchen wir jemanden.",
+  "v": 2
+ },
+ "r3_visit": {
+  "file": "r3_visit-18d4f1.mp3",
+  "text": "Hoi! Schön, dass du mich besuchst. Schau dich ruhig um.",
+  "v": 2
+ },
+ "r3_heart": {
+  "file": "r3_heart-12a6b6.mp3",
+  "text": "Ein Herz für mich? Danke! Meine Pixel werden ganz warm.",
+  "v": 2
  }
 }
