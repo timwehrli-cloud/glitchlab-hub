@@ -278,5 +278,20 @@
   "file": "r3_saved-0d2bd0.mp3",
   "text": "Gespeichert. Mein Zimmer sieht super aus!",
   "v": 2
+ },
+ "r3_item": {
+  "file": "r3_item-a2819e.mp3",
+  "text": "Eines meiner Lieblingsstücke!",
+  "v": 2
+ },
+ "r3_add": {
+  "file": "r3_add-f4bd56.mp3",
+  "text": "Neues Möbel! Zieh es an den richtigen Platz.",
+  "v": 2
+ },
+ "r3_remove": {
+  "file": "r3_remove-f7ee03.mp3",
+  "text": "Weggeräumt. Ab in den Keller damit.",
+  "v": 2
  }
 }
