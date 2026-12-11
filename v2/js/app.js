@@ -16,7 +16,8 @@
 
   /* ---------- Navigation ---------- */
   function go(view) {
-    S.view = view; store.set("gl2.view", view.name === "subject" || view.name === "room" || view.name === "settings" ? view : null, true);
+    if (S.view && S.view.name === "room3d" && view.name !== "room3d" && GL2.leaveRoom3d) GL2.leaveRoom3d();
+    S.view = view; store.set("gl2.view", ["subject", "room", "settings", "room3d"].includes(view.name) ? view : null, true);
     render(); window.scrollTo(0, 0);
   }
   GL2.go = go;
@@ -29,7 +30,7 @@
     if (loggedIn) GL2.buddy.start(); else GL2.buddy.stop();
     try {
       const r = v === "code" ? viewCode() : v === "names" ? viewNames() : v === "home" ? viewHome() : v === "subject" ? viewSubject(S.view.id)
-        : v === "room" ? GL2.viewRoom(app) : v === "settings" ? viewSettings() : null;
+        : v === "room" ? GL2.viewRoom(app) : v === "room3d" ? GL2.viewRoom3d(app) : v === "settings" ? viewSettings() : null;
       if (r && r.catch) r.catch(err => { console.error(err); GL2.toast("Fehler: " + (err && err.message || err), "err", 9000); });
     } catch (err) { console.error(err); GL2.toast("Ups, gLiTCh hat sich verhaspelt: " + (err && err.message ? err.message : err), "err", 9000); }
     setTimeout(() => { const h = $("main h1"); if (h && document.activeElement === document.body) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30);

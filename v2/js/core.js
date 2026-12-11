@@ -213,6 +213,7 @@
     const v = S.view;
     if (v.name === "subject") return { t: "s", n: "2.0 · " + ((H.subjects.find(x => x.id === v.id) || {}).name || "") };
     if (v.name === "room") return { t: "h", n: "2.0 · gLiTChs Zimmer" };
+    if (v.name === "room3d") return { t: "h", n: "2.0 · 3D-Zimmer" };
     if (v.name === "settings") return { t: "h", n: "2.0 · Einstellungen" };
     return { t: "h", n: "2.0 · Startseite" };
   };

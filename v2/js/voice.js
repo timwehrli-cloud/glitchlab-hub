@@ -243,6 +243,7 @@
 
   GL2.voice = {
     ok: canRobo || canDevice, canDevice, speak, hush, clean, isSpeaking,
+    audio,
     list: () => { load(); return voices.slice(); },
     current: () => pickVoice()
   };

@@ -321,7 +321,20 @@ html[data-buddy="gross"] .buddy { --bs: 130px; }
 .buddy.announce .buddy-say { border-color: var(--yellow); font-size: 1.05rem; max-width: min(420px, calc(100vw - var(--bs) - 50px)); }
 .buddy.announce .buddy-say::after { border-color: var(--yellow); }
 .buddy.announce .buddy-g .glitch { animation: hop .6s ease-in-out infinite; }
-body[data-view="room"] .buddy { display: none; }
+body[data-view="room"] .buddy, body[data-view="room3d"] .buddy { display: none; }
+.r2-under { margin-top: 0; }
+
+/* ---------- 3D-Zimmer ---------- */
+.r3-stage { position: relative; width: 100%; height: min(68vh, 720px); min-height: 360px; border-radius: 20px; overflow: hidden; border: 3px solid #14062E; box-shadow: 0 0 0 3px var(--violet), -6px 6px 0 3px var(--cyan); background: #12052A; touch-action: none; user-select: none; -webkit-user-select: none; }
+.r3-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.r3-load { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; color: var(--muted); text-align: center; padding: 20px; }
+.r3-load .glitch { width: 110px; height: 110px; animation: bob 1.4s ease-in-out infinite; }
+.r3-say { position: absolute; z-index: 3; transform: translate(-50%, -100%); margin: 0; max-width: min(320px, 70%); background: #14062E; color: #fff; border: 2px solid var(--pink); border-radius: 14px; padding: 8px 12px; font-size: .95rem; line-height: 1.3; box-shadow: -3px 3px 0 var(--cyan); pointer-events: none; }
+.r3-say::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: #14062E; border-right: 2px solid var(--pink); border-bottom: 2px solid var(--pink); transform: rotate(45deg); }
+.r3-say.pop { animation: pop .3s; }
+.r3-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.r3-sel { font-weight: 700; margin-right: auto; }
+.r3-hint { color: var(--muted); font-size: .9rem; margin-top: 8px; }
 
 /* ---------- Pause der Lehrperson ---------- */
 .live-pause { position: fixed; inset: 0; z-index: 90; background: rgba(8, 2, 20, .94); display: grid; place-items: center; text-align: center; padding: 20px; animation: fade .3s; }

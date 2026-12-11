@@ -48,5 +48,18 @@ window.GL2_SAY = {
   "dip_on": "Das Diplom hängt jetzt an der Wand. Ich bin so stolz auf dich!",
   "dip_off": "Diplom abgehängt. Ich staube es mal ab.",
   "dip_full": "Die Wand ist voll! Nimm zuerst ein Diplom ab.",
-  "dip_info": "Das ist eines deiner Diplome. Super gemacht!"
+  "dip_info": "Das ist eines deiner Diplome. Super gemacht!",
+  "r3_welcome": "Willkommen in meinem 3D-Zimmer! Tipp auf den Boden, dann laufe ich hin. Oder tipp auf ein Möbel.",
+  "r3_bed": "Zeit für ein Nickerchen. Weck mich, wenn es Sterne gibt.",
+  "r3_desk": "Ich programmiere kurz die Welt neu. Tipp, tipp, tipp. Fertig!",
+  "r3_lamp_on": "Es werde Licht!",
+  "r3_lamp_off": "Huch, wer hat das Licht ausgemacht? Ach, ich.",
+  "r3_plant": "Glugg, glugg. Schau, meine Pflanze wächst!",
+  "r3_ball": "Und Tor! Der Ball fliegt!",
+  "r3_radio": "Musik an! Achtung, jetzt kommen meine besten Tanzschritte.",
+  "r3_radio_off": "Musik aus. Meine Füsse brauchen eine Pause.",
+  "r3_rug": "Mein Lieblingsteppich! Hier mache ich Hüpfübungen.",
+  "r3_shelf": "Meine Sammlung. Der goldene Knoten ist mein Schatz.",
+  "r3_edit": "Einrichten! Zieh die Möbel, wohin du willst.",
+  "r3_saved": "Gespeichert. Mein Zimmer sieht super aus!"
 };

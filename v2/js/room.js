@@ -217,7 +217,7 @@
         <section class="r2-left" aria-label="Zimmer">
           <div class="r2-stage" id="r2Stage">${stageHTML()}</div>
           ${lvlHTML()}
-          <button type="button" class="btn small ghost" data-levels>🏆 Alle Level ansehen</button>
+          <div class="row r2-under"><button type="button" class="btn small" data-go="room3d">🧊 3D-Zimmer (Test)</button><button type="button" class="btn small ghost" data-levels>🏆 Alle Level ansehen</button></div>
         </section>
         <section class="r2-locker card" id="r2Locker" aria-label="Schrank">${lockerHTML()}</section>
       </div>`;
