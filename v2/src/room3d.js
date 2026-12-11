@@ -256,58 +256,126 @@ export function mount(host, api) {
     if (wall === "left") { g.position.set(-ROOM + off, yb, THREE.MathUtils.clamp(pos, -lim, lim)); g.rotation.y = Math.PI / 2; }
     else { g.position.set(THREE.MathUtils.clamp(pos, -lim, lim), yb, -ROOM + off); g.rotation.y = 0; }
   }
-  /* Aus dem Pixelbild ein 3D-Modell machen: jedes Pixel wird ein Klötzchen mit Tiefe.
-     Vorne und hinten das Bild, an allen Rändern Seitenwände in der Farbe des Randpixels (wie Gegenstände in Minecraft). */
-  const DEPTH = { links: [.55, .3, 1.5], rechts: [.55, .3, 1.5], deko: [.5, .15, .7], wand: [0, .08, .08], teppich: [0, .05, .05], decke: [.4, .1, .6] };
-  async function pixelModel(it, w, h, d) {
-    const [bx, by, bw, bh] = it.box, sc = Math.min(3, 132 / Math.max(bw + 2, bh + 2));
+  /* ---------- Aus dem Pixelbild ein 3D-Modell machen ----------
+     Jedes Pixel wird eine Säule aus Klötzchen (Voxel). Die Form bestimmt, wie die Säule nach hinten
+     und vorne abgerundet wird: box = eckig, cyl = rund wie eine Kanne (seitlich abgerundet),
+     round = rund wie ein Ball (auf allen Seiten abgerundet), flat = ganz dünn (Bilder, Teppiche).
+     dp = Tiefe in Pixeln des 2D-Zimmers, r = wie stark abgerundet (0 bis 1). */
+  const SHAPES = {
+    /* Links (grosse Möbel) */
+    bett: ["box", 30], ofen: ["box", 30], schrank: ["box", 22], werkbank: ["box", 24], thron: ["box", 34, .25],
+    hr_festmahl: ["box", 30], hr_ms_podest: ["box", 24], hr_staffelei: ["box", 12], gr_bananen: ["round", 34, .55],
+    gr_haengematte: ["box", 22, .3], gr_lavakamin: ["box", 26], gr_schlitten: ["box", 22], ar_kloetzchenbaum: ["round", 36, .6],
+    /* Rechts */
+    geranien: ["box", 18, .2], alphorn: ["cyl", 10, .6], milch: ["cyl", 20, .85], fondue: ["cyl", 40, .95], urne: ["box", 24],
+    globus: ["round", 30, .9], hr_bueste: ["cyl", 24, .75], hr_monstera: ["round", 34, .6], hr_ms_tafel: ["box", 8],
+    hr_testmonitor: ["box", 14], gr_magmar: ["round", 28, .8], gr_papagei: ["cyl", 14, .6], gr_schneemann: ["round", 36, .9],
+    ar_wochenplan: ["box", 8],
+    /* Deko (kleine Gegenstände) */
+    trychel: ["cyl", 18, .8], laterne: ["box", 14, .3], holzkuh: ["box", 8, .5], eiffel: ["box", 16, .3], postauto: ["box", 12, .3],
+    hr_amphore: ["cyl", 22, .95], hr_kaktus: ["cyl", 20, .9], hr_lavalampe: ["cyl", 16, .9], hr_schneekugel: ["round", 24, .95],
+    hr_turm: ["box", 18], hr_zeitung: ["box", 24, .1], gr_goldfrucht: ["cyl", 20, .8], gr_iglulicht: ["round", 22, .9],
+    gr_rentier: ["box", 10, .4], gr_vitrine: ["box", 20], ar_jon: ["round", 26, .7],
+    /* Wand */
+    fenster: ["flat", 3], kuckuck: ["box", 8, .2], scherenschnitt: ["flat", 2], fahne: ["flat", 1], europakarte: ["flat", 1.5],
+    zahnraduhr: ["box", 6, .3], bundeshausposter: ["flat", 1], hr_bigben: ["box", 6, .2], hr_kiplakat: ["flat", 1], hr_pinnwand: ["flat", 3],
+    gr_ignisposter: ["flat", 1], gr_maske: ["round", 8, .6], gr_nordfenster: ["flat", 3], ar_kuhglocke: ["cyl", 10, .7],
+    /* Decke */
+    lampe: ["cyl", 40, .95], girlande: ["flat", 2], herzen: ["box", 4, .3], gondel: ["box", 16, .3], sterne: ["flat", 3],
+    gr_glutkette: ["flat", 3], gr_lianen: ["box", 6, .4], gr_polarkette: ["flat", 3], hr_spots: ["box", 14, .3], ar_planeten: ["round", 30, .5]
+  };
+  /* Unbekannte Möbel (z. B. aus hochgeladenen Modulen): nach Name und Platz raten */
+  function shapeOf(it) {
+    if (SHAPES[it.id]) return SHAPES[it.id];
+    const n = String(it.n || "").toLowerCase(), bw = it.box[2];
+    if (it.slot === "teppich" || /teppich|matte|boden|fell/.test(n)) return ["flat", 1];
+    if (/kugel|ball|globus|plüsch|pluesch|tier|pflanze|baum|busch|strauch|kissen|kopf|monster/.test(n)) return ["round", Math.round(bw * .8), .8];
+    if (/kanne|vase|amphore|lampe|säule|saeule|turm|flasche|topf|glas|becher|tasse|fass|trommel|dose/.test(n)) return ["cyl", Math.round(bw * .8), .85];
+    if (/poster|plakat|bild|karte|fahne|flagge|schnitt|tafel|monitor|bildschirm|fenster|kette|girlande|spiegel|wand/.test(n)) return ["flat", 2];
+    if (/uhr|glocke|maske|schild|wappen/.test(n)) return ["box", 8, .3];
+    if (it.slot === "wand") return ["flat", 3];
+    if (it.slot === "decke") return ["box", Math.round(bw * .3), .3];
+    return ["box", Math.round(bw * (it.slot === "deko" ? .45 : .6)), .1];
+  }
+
+  async function pixelModel(it, w, h, d, shape, round) {
+    const [bx, by, bw, bh] = it.box, sc = Math.min(3, 96 / Math.max(bw + 2, bh + 2));
     const W = Math.max(2, Math.round((bw + 2) * sc)), H = Math.max(2, Math.round((bh + 2) * sc));
     const svg = `<svg viewBox="${bx - 1} ${by - 1} ${bw + 2} ${bh + 2}" shape-rendering="crispEdges">${it.svg}</svg>`;
     const c = await svgToCanvas(svg, W, H);
     const px = c.getContext("2d").getImageData(0, 0, W, H).data;
-    const solid = (x, y) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 110;
-    const sx = w / W, sy = h / H, z0 = -d / 2, z1 = d / 2;
-    const pos = [], nor = [], col = [], col3 = new THREE.Color();
-    const quad = (a, b, cc, dd, n, r, g, bl) => {
-      pos.push(...a, ...b, ...cc, ...a, ...cc, ...dd);
-      for (let i = 0; i < 6; i++) { nor.push(...n); col.push(r, g, bl); }
-    };
-    let filled = 0;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      if (!solid(x, y)) continue; filled++;
-      const i = (y * W + x) * 4; col3.setRGB(px[i] / 255, px[i + 1] / 255, px[i + 2] / 255, THREE.SRGBColorSpace);
-      const X0 = -w / 2 + x * sx, X1 = X0 + sx, Y1 = h - y * sy, Y0 = Y1 - sy, r = col3.r * .82, g = col3.g * .82, b = col3.b * .82;
-      if (!solid(x - 1, y)) quad([X0, Y0, z0], [X0, Y0, z1], [X0, Y1, z1], [X0, Y1, z0], [-1, 0, 0], r, g, b);
-      if (!solid(x + 1, y)) quad([X1, Y0, z1], [X1, Y0, z0], [X1, Y1, z0], [X1, Y1, z1], [1, 0, 0], r, g, b);
-      if (!solid(x, y - 1)) quad([X0, Y1, z1], [X1, Y1, z1], [X1, Y1, z0], [X0, Y1, z0], [0, 1, 0], col3.r, col3.g, col3.b);
-      if (!solid(x, y + 1)) quad([X0, Y0, z0], [X1, Y0, z0], [X1, Y0, z1], [X0, Y0, z1], [0, -1, 0], r * .8, g * .8, b * .8);
-    }
+    const mask = new Uint8Array(W * H); let filled = 0;
+    for (let i = 0; i < W * H; i++) if (px[i * 4 + 3] > 110) { mask[i] = 1; filled++; }
     const grp = new THREE.Group();
     if (!filled) return grp;
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
-    const faceM = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .43, roughness: .8, side: THREE.FrontSide });
-    const depthM = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: .43 });
-    [[z1, 0], [z0, Math.PI]].forEach(([z, ry]) => {
-      const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ry ? faceM.clone() : faceM);
-      if (ry) { f.material.map = tex; }   // Rückseite: gleiches Bild (gespiegelt)
-      f.position.set(0, h / 2, z); f.rotation.y = ry; f.castShadow = true; f.receiveShadow = true; f.customDepthMaterial = depthM; f.userData.cutPart = true;
-      grp.add(f);
-    });
-    if (pos.length) {
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-      geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-      const sides = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }));
-      sides.castShadow = true; sides.receiveShadow = true; sides.userData.cutPart = true; grp.add(sides);
+    /* Abstand jedes Pixels zum Rand (für die Rundung) */
+    const BIG = 1e5, dist = new Float32Array(W * H).fill(BIG);
+    for (let i = 0; i < W * H; i++) if (!mask[i]) dist[i] = 0;
+    const relax = (x, y, i) => { let m = dist[i]; const t = (xx, yy, wgt) => { const v = (xx < 0 || yy < 0 || xx >= W || yy >= H) ? wgt : dist[yy * W + xx] + wgt; if (v < m) m = v; }; t(x - 1, y, 3); t(x + 1, y, 3); t(x, y - 1, 3); t(x, y + 1, 3); t(x - 1, y - 1, 4); t(x + 1, y - 1, 4); t(x - 1, y + 1, 4); t(x + 1, y + 1, 4); dist[i] = m; };
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (mask[i]) relax(x, y, i); }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (mask[i]) relax(x, y, i); }
+    const distX = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) { let run = 0; for (let x = 0; x < W; x++) { const i = y * W + x; run = mask[i] ? run + 1 : 0; distX[i] = run; } run = 0; for (let x = W - 1; x >= 0; x--) { const i = y * W + x; run = mask[i] ? run + 1 : 0; if (run < distX[i]) distX[i] = run; } }
+    let maxD = 0, maxDX = 0; for (let i = 0; i < W * H; i++) { if (dist[i] > maxD) maxD = dist[i]; if (distX[i] > maxDX) maxDX = distX[i]; }
+    /* Klötzchen: D Scheiben in der Tiefe */
+    const sx = w / W, sy = h / H;
+    const D = shape === "flat" ? 1 : THREE.MathUtils.clamp(Math.round(d / sx), 2, 28), sz = d / D;
+    const Emax = round * (shape === "cyl" ? maxDX : maxD / 3);
+    const solid = new Uint8Array(W * H * D);
+    for (let z = 0; z < D; z++) {
+      const t = D === 1 ? 0 : (z / (D - 1)) * 2 - 1, e = shape === "box" || shape === "flat" ? 0 : Emax * (1 - Math.sqrt(Math.max(0, 1 - t * t)));
+      for (let i = 0; i < W * H; i++) { if (!mask[i]) continue; const dd = shape === "cyl" ? distX[i] : dist[i] / 3; if (e === 0 || dd > e + .01) solid[z * W * H + i] = 1; }
     }
+    const at3 = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < W && y < H && z < D && solid[z * W * H + y * W + x];
+    const pos = [], nor = [], col = [], tmp = new THREE.Color();
+    const colorOf = (i, k) => { tmp.setRGB(px[i * 4] / 255, px[i * 4 + 1] / 255, px[i * 4 + 2] / 255, THREE.SRGBColorSpace); const add = k > 1 ? .03 : 0; return [Math.min(1, tmp.r * k + add), Math.min(1, tmp.g * k + add), Math.min(1, tmp.b * k + add)]; };
+    const keyOf = j => px[j * 4] << 16 | px[j * 4 + 1] << 8 | px[j * 4 + 2];
+    const X = x => -w / 2 + x * sx, Y = y => h - y * sy, Z = z => -d / 2 + z * sz;
+    const quad = (a, b, cc, dd, n, rgb) => { pos.push(...a, ...b, ...cc, ...a, ...cc, ...dd); for (let i = 0; i < 6; i++) { nor.push(...n); col.push(...rgb); } };
+    /* Flächen zeichnen und gleichfarbige Nachbarn zu einem Streifen zusammenfassen */
+    const DIRS = [
+      { n: [0, 0, 1], k: 1, nb: [0, 0, 1], q: (x, y, z, L) => [[X(x), Y(y + 1), Z(z + 1)], [X(x + L), Y(y + 1), Z(z + 1)], [X(x + L), Y(y), Z(z + 1)], [X(x), Y(y), Z(z + 1)]] },
+      { n: [0, 0, -1], k: .9, nb: [0, 0, -1], q: (x, y, z, L) => [[X(x + L), Y(y + 1), Z(z)], [X(x), Y(y + 1), Z(z)], [X(x), Y(y), Z(z)], [X(x + L), Y(y), Z(z)]] },
+      { n: [0, 1, 0], k: 1.12, nb: [0, -1, 0], q: (x, y, z, L) => [[X(x), Y(y), Z(z + 1)], [X(x + L), Y(y), Z(z + 1)], [X(x + L), Y(y), Z(z)], [X(x), Y(y), Z(z)]] },
+      { n: [0, -1, 0], k: .6, nb: [0, 1, 0], q: (x, y, z, L) => [[X(x), Y(y + 1), Z(z)], [X(x + L), Y(y + 1), Z(z)], [X(x + L), Y(y + 1), Z(z + 1)], [X(x), Y(y + 1), Z(z + 1)]] }
+    ];
+    for (const dir of DIRS) for (let z = 0; z < D; z++) for (let y = 0; y < H; y++) {
+      let x = 0;
+      while (x < W) {
+        const i = y * W + x;
+        if (!at3(x, y, z) || at3(x + dir.nb[0], y + dir.nb[1], z + dir.nb[2])) { x++; continue; }
+        const key = keyOf(i); let L = 1;
+        while (x + L < W) { if (!at3(x + L, y, z) || at3(x + L + dir.nb[0], y + dir.nb[1], z + dir.nb[2]) || keyOf(y * W + x + L) !== key) break; L++; }
+        const [a, b, cc, dd] = dir.q(x, y, z, L); quad(a, b, cc, dd, dir.n, colorOf(i, dir.k)); x += L;
+      }
+    }
+    /* Seitenflächen links/rechts: Streifen entlang y */
+    for (const sgn of [-1, 1]) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+      let y = 0;
+      while (y < H) {
+        const i = y * W + x;
+        if (!at3(x, y, z) || at3(x + sgn, y, z)) { y++; continue; }
+        const key = keyOf(i); let L = 1;
+        while (y + L < H) { if (!at3(x, y + L, z) || at3(x + sgn, y + L, z) || keyOf((y + L) * W + x) !== key) break; L++; }
+        const xx = X(sgn > 0 ? x + 1 : x), rgb = colorOf(i, .8);
+        if (sgn > 0) quad([xx, Y(y + L), Z(z + 1)], [xx, Y(y + L), Z(z)], [xx, Y(y), Z(z)], [xx, Y(y), Z(z + 1)], [1, 0, 0], rgb);
+        else quad([xx, Y(y + L), Z(z)], [xx, Y(y + L), Z(z + 1)], [xx, Y(y), Z(z + 1)], [xx, Y(y), Z(z)], [-1, 0, 0], rgb);
+        y += L;
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82, metalness: .02 }));
+    mesh.castShadow = shape !== "flat"; mesh.receiveShadow = true; mesh.userData.cutPart = true; grp.add(mesh);
     return grp;
   }
 
   function addCut(itemId, place) {
     const it = (api.roomItems || []).find(x => x.id === itemId); if (!it || !it.box) return null;
     const [, , bw, bh] = it.box, w = (bw + 2) * PX, h0 = (bh + 2) * PX, type = TYPE[it.slot] || "stand";
-    const [k, dmin, dmax] = DEPTH[it.slot] || DEPTH.deko, d = THREE.MathUtils.clamp(w * k, dmin, dmax);
+    const [shape, dp, round = 0] = shapeOf(it), d = Math.max(.03, dp * PX);
     const g = new THREE.Group(); g.name = "cut_" + (++cutN);
     const holder = new THREE.Group(); g.add(holder);
     /* Teppiche sind im 2D-Zimmer schräg von vorne gezeichnet: flach hinlegen und etwas «aufziehen» */
@@ -319,7 +387,7 @@ export function mount(host, api) {
     hb.position.y = type === "floor" ? .04 : type === "ceil" ? WALL_H - .12 - h / 2 : h / 2; hb.userData.root = g; hb.userData.hit = true; g.add(hb);
     if (type === "ceil") { const cord = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .14), mat("#E9E2FF")); cord.position.y = WALL_H - .07; g.add(cord); }
     g.userData = { id: g.name, item: it.id, name: it.n, cut: true, type, flat: type === "floor", act: "cut", w, h, d };
-    pixelModel(it, w, h, d).then(m => { holder.add(m); if (selected === g) highlight(g, true); });
+    pixelModel(it, w, h, d, shape, round).then(m => { holder.add(m); if (selected === g) highlight(g, true); });
     scene.add(g); cuts.push(g); hitboxes.push(hb);
     const pl = place || START[it.slot] || [0, 2];
     if (type === "wall") { g.userData.wy = pl.wy; wallPlace(g, pl.wall || pl[0] || "back", pl.pos ?? pl[1] ?? 0); }
@@ -602,7 +670,7 @@ export function mount(host, api) {
     reset() { applyLayout(null); saveLayout(); },
     refreshLook() { Object.keys(faces).forEach(k => delete faces[k]); Object.keys(texs).forEach(k => { texs[k].dispose(); delete texs[k]; }); faceKey = ""; setMood(moodNow); },
     screenOf(id) { const g = id === "glitch" ? gRoot : items[id] || cuts.find(c => c.userData.item === id); if (!g) return null; const v = g.position.clone(); v.y += .5; v.project(camera); return { x: (v.x + 1) / 2 * W(), y: (1 - v.y) / 2 * Hh() }; },
-    _state() { return { act: state.act, target: !!state.target, lamp: lampLight.intensity, rot: glitch.material.rotation, pos: [gRoot.position.x, gRoot.position.y, gRoot.position.z], dance: state.dance }; },
+    _state() { let tris = 0; scene.traverse(o => { if (o.isMesh && o.geometry) { const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return { tris: Math.round(tris), act: state.act, target: !!state.target, lamp: lampLight.intensity, rot: glitch.material.rotation, pos: [gRoot.position.x, gRoot.position.y, gRoot.position.z], dance: state.dance }; },
     stopForTest() { cancelAnimationFrame(raf); raf = -1; },
     renderOnce() { renderer.render(scene, camera); },
     destroy() {
