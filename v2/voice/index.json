@@ -213,5 +213,70 @@
   "file": "idle9-c33c11.mp3",
   "text": "Ich habe heute schon acht Millionen Rechnungen gemacht. Und du?",
   "v": 2
+ },
+ "r3_welcome": {
+  "file": "r3_welcome-4cbecd.mp3",
+  "text": "Willkommen in meinem 3D-Zimmer! Tipp auf den Boden, dann laufe ich hin. Oder tipp auf ein Möbel.",
+  "v": 2
+ },
+ "r3_bed": {
+  "file": "r3_bed-c9149b.mp3",
+  "text": "Zeit für ein Nickerchen. Weck mich, wenn es Sterne gibt.",
+  "v": 2
+ },
+ "r3_desk": {
+  "file": "r3_desk-925fc2.mp3",
+  "text": "Ich programmiere kurz die Welt neu. Tipp, tipp, tipp. Fertig!",
+  "v": 2
+ },
+ "r3_lamp_on": {
+  "file": "r3_lamp_on-f5d06a.mp3",
+  "text": "Es werde Licht!",
+  "v": 2
+ },
+ "r3_lamp_off": {
+  "file": "r3_lamp_off-0688fe.mp3",
+  "text": "Huch, wer hat das Licht ausgemacht? Ach, ich.",
+  "v": 2
+ },
+ "r3_plant": {
+  "file": "r3_plant-0d74d7.mp3",
+  "text": "Glugg, glugg. Schau, meine Pflanze wächst!",
+  "v": 2
+ },
+ "r3_ball": {
+  "file": "r3_ball-3e6fb1.mp3",
+  "text": "Und Tor! Der Ball fliegt!",
+  "v": 2
+ },
+ "r3_radio": {
+  "file": "r3_radio-237bd1.mp3",
+  "text": "Musik an! Achtung, jetzt kommen meine besten Tanzschritte.",
+  "v": 2
+ },
+ "r3_radio_off": {
+  "file": "r3_radio_off-be81a1.mp3",
+  "text": "Musik aus. Meine Füsse brauchen eine Pause.",
+  "v": 2
+ },
+ "r3_rug": {
+  "file": "r3_rug-a8cd31.mp3",
+  "text": "Mein Lieblingsteppich! Hier mache ich Hüpfübungen.",
+  "v": 2
+ },
+ "r3_shelf": {
+  "file": "r3_shelf-ccd10f.mp3",
+  "text": "Meine Sammlung. Der goldene Knoten ist mein Schatz.",
+  "v": 2
+ },
+ "r3_edit": {
+  "file": "r3_edit-1670ea.mp3",
+  "text": "Einrichten! Zieh die Möbel, wohin du willst.",
+  "v": 2
+ },
+ "r3_saved": {
+  "file": "r3_saved-0d2bd0.mp3",
+  "text": "Gespeichert. Mein Zimmer sieht super aus!",
+  "v": 2
  }
 }
