@@ -67,5 +67,6 @@ window.GL2_SAY = {
   "r3_remove": "Weggeräumt. Ab in den Keller damit.",
   "r3_town": "Willkommen in unserer Klassenstadt! Tipp auf ein Haus, dann besuchen wir jemanden.",
   "r3_visit": "Hoi! Schön, dass du mich besuchst. Schau dich ruhig um.",
-  "r3_heart": "Ein Herz für mich? Danke! Meine Pixel werden ganz warm."
+  "r3_heart": "Ein Herz für mich? Danke! Meine Pixel werden ganz warm.",
+  "r3_skin": "Tadaa! Mein neues Haus. Die Nachbarn werden staunen."
 };

@@ -122,6 +122,22 @@
 (function () {
   const GL2 = window.GL2, G = window.GLGlitch, { $, esc, S } = GL2;
   let town = null;
+  /* Haus-Skins: freischalten mit eigenen Sternen, wechseln jederzeit */
+  function skinSheet(kid) {
+    const SK = window.GL2Town3d.SKINS, stars = kid.stars || 0, lp = GL2.isLP(), cur = (kid.house && kid.house.skin) || "standard", SAY = window.GL2_SAY || {};
+    GL2.sheet(`<h2>Dein Haus-Skin</h2><p class="muted">Du hast <b>★ ${stars}</b>. Neue Skins schaltest du mit deinen Sternen frei. Wechseln kannst du so oft du willst.</p>
+      <div class="r2-grid wide r3-addgrid">${SK.map(x => { const open = lp || stars >= x.s, on = cur === x.id; return `<button type="button" class="r2-item${on ? " on" : ""}${open ? "" : " locked"}" data-sk="${x.id}" aria-pressed="${on}" ${open ? "" : 'aria-disabled="true"'}>
+        <span class="r3-skin-ic" aria-hidden="true">${x.ic}</span><b>${esc(x.n)}</b><small>${open ? (on ? "dein Haus" : esc(x.d)) : `ab ★ ${x.s}`}</small>${open ? "" : '<span class="r2-lock" aria-hidden="true">🔒</span>'}</button>`; }).join("")}</div>`,
+      (ov, close) => ov.querySelectorAll("[data-sk]").forEach(b => b.onclick = async () => {
+        const x = SK.find(y => y.id === b.dataset.sk); if (!x) return;
+        if (!(lp || stars >= x.s)) { b.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 }); return; }
+        close(); GL2.saveExtras({ house: { skin: x.id } }); await GL2.flushExtras();
+        if (GL2.townData) { const k = GL2.townData.kids.find(y => y.id === kid.id); if (k) k.house = { skin: x.id }; }
+        GL2.toast(`${x.ic} ${x.n}: dein Haus wird umgebaut …`); GL2.go({ name: "town" });
+        setTimeout(() => GL2.town3d && GL2.town3d.say(SAY.r3_skin || "Mein neues Haus!", "r3_skin"), 1200);
+      }));
+  }
+
   GL2.viewTown = async function (app) {
     if (town) { town.destroy(); town = null; }
     app.innerHTML = GL2.topbar() + `<main class="wrap room3d" id="main">
@@ -153,15 +169,15 @@
           const L = window.GL2Town3d.HOUSE_LEVELS[lvl].n, mine = kid.id === S.me.student.id;
           GL2.sheet(`<div class="sheet-h"><span class="glitch" style="width:70px;height:70px">${G.svg("happy", "#8B5CFF", { outfit: mine ? GL2.outfit() : (kid.outfit || {}), calm: true })}</span><div><h2>${mine ? "Dein Haus" : `Das Haus von ${esc(kid.first_name)}`}</h2><p>${esc(L)} · ★ ${kid.stars || 0} · ❤️ ${(kid.hearts || []).length}</p></div></div>
             <p class="muted">${mine ? "Dein Haus wächst mit deinen Sternen. Besucher können dir ein Herz dalassen." : `Du kannst in ${esc(kid.first_name)}s Zimmer schauen und ein Herz dalassen.`}</p>
-            <div class="row">${mine ? `<button type="button" class="btn primary" data-go="room3d">🧊 Mein 3D-Zimmer</button>` : `<button type="button" class="btn primary" data-visit>🚪 Zimmer besuchen</button>`}</div>`,
-            (ov, close) => { const v = ov.querySelector("[data-visit]"); if (v) v.onclick = () => { close(); GL2.go({ name: "visit", kid }); }; const r = ov.querySelector("[data-go]"); if (r) r.onclick = () => { close(); GL2.go({ name: "room3d" }); }; });
+            <div class="row">${mine ? `<button type="button" class="btn primary" data-skin>🏠 Haus-Skin wählen</button><button type="button" class="btn" data-go="room3d">🧊 Mein 3D-Zimmer</button>` : `<button type="button" class="btn primary" data-visit>🚪 Zimmer besuchen</button>`}</div>`,
+            (ov, close) => { const v = ov.querySelector("[data-visit]"); if (v) v.onclick = () => { close(); GL2.go({ name: "visit", kid }); }; const r = ov.querySelector("[data-go]"); if (r) r.onclick = () => { close(); GL2.go({ name: "room3d" }); }; const sk = ov.querySelector("[data-skin]"); if (sk) sk.onclick = () => { close(); skinSheet(kid); }; });
         }
       });
       GL2.town3d = town;
     } catch (e) { stage.innerHTML = `<p class="r3-load">3D-Fehler: ${esc(e.message)}</p>`; return; }
     const g = town.nextGoal(), bar = $("#r3Bar"), n = town.n, done = town.reached.length;
     const pct = g ? Math.min(100, Math.round(100 * town.total / (g.per * n))) : 100;
-    bar.innerHTML = `<div class="goal"><span class="goal-ic" aria-hidden="true">${g ? g.ic : "🏆"}</span><div class="goal-t"><b>Klassenziel ${done + 1} von ${window.GL2Town3d.GOALS.length}: ${g ? esc(g.n) : "Alle Ziele geschafft!"}</b>
+    bar.innerHTML = `<div class="goal"><span class="goal-ic" aria-hidden="true">${g ? g.ic : "🏆"}</span><div class="goal-t"><b>${g ? `Klassenziel ${done + 1} von ${window.GL2Town3d.GOALS.length}: ${esc(g.n)}` : `Alle ${window.GL2Town3d.GOALS.length} Klassenziele geschafft!`}</b>
       <span class="lvl-bar"><i style="width:${pct}%"></i></span><small>Zusammen habt ihr <b>${town.total} ★</b>${g ? ` · noch <b>${Math.max(0, g.per * n - town.total)} ★</b> bis zum ${esc(g.n)}` : ""}</small></div>
       <span class="goal-done" title="erreichte Ziele">${window.GL2Town3d.GOALS.map(x => `<span class="${town.reached.includes(x.id) ? "on" : ""}" aria-label="${esc(x.n)}${town.reached.includes(x.id) ? " (erreicht)" : ""}">${x.ic}</span>`).join("")}</span></div>`;
     setTimeout(() => town && town.say(SAY.r3_town, "r3_town"), 600);

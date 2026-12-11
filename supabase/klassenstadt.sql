@@ -16,6 +16,7 @@ begin
         'id', st.id, 'first_name', st.first_name, 'color', st.color,
         'outfit', coalesce(e.data->'outfit', '{}'::jsonb),
         'room', coalesce(e.data->'room', '{}'::jsonb), 'bg', e.data->>'bg', 'room3d', e.data->'room3d',
+        'house', e.data->'house',
         'hearts', coalesce(e.data->'hearts', '[]'::jsonb),
         'stars', coalesce((e.data->>'stars')::int,
                           (select coalesce(sum(p.stars), 0) from public.progress p where p.student_id = st.id))

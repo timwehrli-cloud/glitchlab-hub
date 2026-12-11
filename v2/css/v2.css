@@ -352,6 +352,7 @@ body[data-view="room"] .buddy, body[data-view="room3d"] .buddy { display: none; 
 .town-card:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
 .town-card .room-card-t { padding: 0; padding-right: 48px; }
 .town-ic { font-size: 2.2rem; }
+.r3-skin-ic { font-size: 2.4rem; line-height: 66px; height: 66px; }
 .r3-hint { color: var(--muted); font-size: .9rem; margin-top: 8px; }
 
 /* ---------- Pause der Lehrperson ---------- */

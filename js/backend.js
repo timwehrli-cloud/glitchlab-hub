@@ -311,7 +311,7 @@
     async logout(token) { delete this.db.sessions[token]; this.save(); }
     async town(token) {
       const s = this.kid(token), kids = this.db.students.filter(k => k.class_id === s.class_id && !k.is_teacher).map(k => { const e = this.db.extras[k.id] || {};
-        return { id: k.id, first_name: k.first_name, color: k.color, outfit: e.outfit || {}, room: e.room || {}, bg: e.bg || null, room3d: e.room3d || null, hearts: e.hearts || [],
+        return { id: k.id, first_name: k.first_name, color: k.color, outfit: e.outfit || {}, room: e.room || {}, bg: e.bg || null, room3d: e.room3d || null, house: e.house || null, hearts: e.hearts || [],
           stars: e.stars != null ? e.stars : this.db.progress.filter(p => p.student_id === k.id).reduce((a, p) => a + (p.stars || 0), 0) }; });
       return this.wait({ class_name: (this.db.classes.find(c => c.id === s.class_id) || {}).name, kids });
     }
