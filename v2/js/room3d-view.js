@@ -81,7 +81,7 @@
         onGlitchTap: () => { const x = tips()[tipN++ % tips().length]; room.say(x.t, x.k, ["happy", "wink", "love", "cool"][tipN % 4]); },
         onSelect: info => {
           const l = $("#r3Sel"); if (l) l.textContent = info ? `Ausgewählt: ${info.name}` : "Tippe ein Möbel an und zieh es.";
-          const rm = $("[data-rm]"), rot = $("[data-rot]"); if (rm) rm.hidden = !(info && info.cut); if (rot) rot.hidden = !!(info && info.cut);
+          const rm = $("[data-rm]"), rot = $("[data-rot]"); if (rm) rm.hidden = !(info && info.cut); if (rot) rot.hidden = !!(info && info.wall);
         }
       });
       GL2.room3d = room;
