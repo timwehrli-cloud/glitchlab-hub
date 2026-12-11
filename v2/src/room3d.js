@@ -430,12 +430,16 @@ export function mount(host, api) {
     if (L && Array.isArray(L.cuts)) L.cuts.forEach(c => { if ((api.roomItems || []).some(x => x.id === c.item && x.open)) addCut(c.item, c); });
     else startCuts();
   }
-  let layout = null; try { const raw = JSON.parse(localStorage.getItem(LKEY) || "null"); if (raw && raw.v === LAYOUT_V) layout = raw; else if (raw && raw.items) layout = { items: raw.items }; } catch (e) { /* egal */ }
+  let layout = api.layout && api.layout.v === LAYOUT_V ? api.layout : null;   // aus dem Konto
+  if (!layout) try { const raw = JSON.parse(localStorage.getItem(LKEY) || "null"); if (raw && raw.v === LAYOUT_V) layout = raw; else if (raw && raw.items) layout = { items: raw.items }; } catch (e) { /* egal */ }
   applyLayout(layout);
   const saveLayout = () => {
     const L = {}; Object.entries(items).forEach(([id, g]) => { L[id] = [g.position.x, g.position.z, ((Math.round(-g.rotation.y / (Math.PI / 2)) % 4) + 4) % 4]; });
     const C = cuts.map(g => g.userData.type === "wall" ? { item: g.userData.item, wall: g.userData.wall, pos: g.userData.wall === "left" ? g.position.z : g.position.x, wy: g.userData.wy } : { item: g.userData.item, x: g.position.x, z: g.position.z, r: g.rotation.y });
-    try { localStorage.setItem(LKEY, JSON.stringify({ v: LAYOUT_V, items: L, cuts: C })); } catch (e) { /* egal */ }
+    const out = { v: LAYOUT_V, items: L, cuts: C };
+    if (api.readOnly) return;
+    try { localStorage.setItem(LKEY, JSON.stringify(out)); } catch (e) { /* egal */ }
+    api.onLayout && api.onLayout(out);
   };
 
   /* ---------- gLiTCh als Papierfigur ---------- */
@@ -657,7 +661,7 @@ export function mount(host, api) {
   /* ---------- Schnittstelle für die Knöpfe ---------- */
   return {
     say,
-    setEdit(on) { edit = on; if (!on) { select(null); saveLayout(); } if (on) { if (state.act === "bed") wakeUp(); state.target = null; } },
+    setEdit(on) { if (api.readOnly) return; edit = on; if (!on) { select(null); saveLayout(); } if (on) { if (state.act === "bed") wakeUp(); state.target = null; } },
     rotateSelected() { if (!selected) return; if (selected.userData.cut) { if (selected.userData.type !== "wall") selected.rotation.y -= Math.PI / 4; } else selected.rotation.y -= Math.PI / 2; },
     addItem(itemId) {
       const it = (api.roomItems || []).find(x => x.id === itemId); if (!it) return;
@@ -681,4 +685,4 @@ export function mount(host, api) {
     }
   };
 }
-window.GL2Room3d = { mount };
+

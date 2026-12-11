@@ -72,6 +72,9 @@
     }
     async logout(token) { try { await this.rpc("kid_logout", { p_token: token }); } catch (e) { /* egal */ } }
     saveExtras(token, data) { return this.rpc("kid_extras_set", { p_token: token, p_data: data || {} }); }
+    /* Glitchlab 2.0: Klassenstadt und Besuche */
+    town(token) { return this.rpc("kid_town", { p_token: token }); }
+    townHeart(token, to) { return this.rpc("kid_town_heart", { p_token: token, p_to: to }); }
     workGet(tokens, moduleId) { return this.rpc("kid_work_get", { p_tokens: tokens, p_module: moduleId }); }
     workPut(tokens, moduleId, data) { return this.rpc("kid_work_put", { p_tokens: tokens, p_module: moduleId, p_data: data }); }
     kidModules(token) { return this.rpc("kid_modules", { p_token: token }); }
@@ -306,6 +309,18 @@
       this.save(); return this.wait(out);
     }
     async logout(token) { delete this.db.sessions[token]; this.save(); }
+    async town(token) {
+      const s = this.kid(token), kids = this.db.students.filter(k => k.class_id === s.class_id && !k.is_teacher).map(k => { const e = this.db.extras[k.id] || {};
+        return { id: k.id, first_name: k.first_name, color: k.color, outfit: e.outfit || {}, room: e.room || {}, bg: e.bg || null, room3d: e.room3d || null, hearts: e.hearts || [],
+          stars: e.stars != null ? e.stars : this.db.progress.filter(p => p.student_id === k.id).reduce((a, p) => a + (p.stars || 0), 0) }; });
+      return this.wait({ class_name: (this.db.classes.find(c => c.id === s.class_id) || {}).name, kids });
+    }
+    async townHeart(token, to) {
+      const s = this.kid(token), t = this.db.students.find(k => k.id === to && k.class_id === s.class_id);
+      if (!t || t.id === s.id) throw new GLError("NICHT_ERLAUBT");
+      const e = this.db.extras[t.id] = this.db.extras[t.id] || {}; e.hearts = (e.hearts || []).filter(x => x !== s.id).concat(s.id); this.save();
+      return this.wait({ hearts: e.hearts });
+    }
     async kidModules(token) { this.kid(token); return this.wait(this.db.mods.filter(m => m.published).map(m => ({ id: m.id, data: m.data }))); }
     async listMyModules() { return this.wait(this.db.mods.map(m => ({ ...m }))); }
     async saveModule(id, data, published) {

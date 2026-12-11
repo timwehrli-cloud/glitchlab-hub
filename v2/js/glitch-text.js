@@ -64,5 +64,8 @@ window.GL2_SAY = {
   "r3_saved": "Gespeichert. Mein Zimmer sieht super aus!",
   "r3_item": "Eines meiner Lieblingsstücke!",
   "r3_add": "Neues Möbel! Zieh es an den richtigen Platz.",
-  "r3_remove": "Weggeräumt. Ab in den Keller damit."
+  "r3_remove": "Weggeräumt. Ab in den Keller damit.",
+  "r3_town": "Willkommen in unserer Klassenstadt! Tipp auf ein Haus, dann besuchen wir jemanden.",
+  "r3_visit": "Hoi! Schön, dass du mich besuchst. Schau dich ruhig um.",
+  "r3_heart": "Ein Herz für mich? Danke! Meine Pixel werden ganz warm."
 };

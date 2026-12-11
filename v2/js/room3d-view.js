@@ -49,10 +49,11 @@
       (ov, close) => ov.querySelectorAll("[data-add3]").forEach(b => b.onclick = () => { close(); room.addItem(b.dataset.add3); room.say(window.GL2_SAY.r3_add, "r3_add", "love"); }));
   }
 
-  GL2.viewRoom3d = async function (app) {
+  GL2.viewRoom3d = async function (app, visit) {
     if (room) { room.destroy(); room = null; }
+    const kid = visit || null, myHearts = ((S.me.extras || {}).hearts || []).length;
     app.innerHTML = GL2.topbar() + `<main class="wrap room3d" id="main">
-      <div class="page-h"><button type="button" class="btn small" data-go="room">← Zimmer</button><h1>3D-Zimmer</h1><span class="pill">Test</span></div>
+      <div class="page-h">${kid ? `<button type="button" class="btn small" data-go="town">← Klassenstadt</button><h1>Zu Besuch bei ${esc(kid.first_name)}</h1>` : `<button type="button" class="btn small" data-go="room">← Zimmer</button><h1>3D-Zimmer</h1><span class="pill">Test</span>${myHearts ? `<span class="r3-hearts" title="Herzen von Besuchern">❤️ ${myHearts}</span>` : ""}`}</div>
       <div class="r3-stage" id="r3Stage"><div class="r3-load" id="r3Load"><span class="glitch">${G.svg("happy", "#8B5CFF", { outfit: GL2.outfit(), lp: GL2.isLP() })}</span><p>gLiTCh baut sein Zimmer auf …</p></div></div>
       <div class="r3-bar" id="r3Bar"></div>
       <p class="r3-hint">Tippe auf den Boden, auf ein Möbel oder auf gLiTCh. Mit einem Finger drehen, mit zwei Fingern zoomen.</p>
@@ -63,7 +64,7 @@
     if (!webglOk()) { load.innerHTML = `<p>Dieses Gerät kann leider kein 3D anzeigen. Das normale Zimmer funktioniert aber.</p><button type="button" class="btn primary" data-go="room">Zum Zimmer</button>`; GL2.bindTop(); return; }
     try { await Promise.all([loadBundle(), GL2.loadLib().catch(() => null)]); }
     catch (e) { load.innerHTML = `<p>Das 3D-Zimmer konnte nicht geladen werden. Prüf das Internet.</p><button type="button" class="btn primary" onclick="location.reload()">Nochmals versuchen</button>`; return; }
-    if (S.view.name !== "room3d") return;
+    if (S.view.name !== "room3d" && S.view.name !== "visit") return;
     GL2.refresh();
     const stage = $("#r3Stage"); load.remove();
     const SAY = window.GL2_SAY || {};
@@ -71,9 +72,11 @@
     let tipN = Math.floor(Math.random() * 5);
     try {
       room = window.GL2Room3d.mount(stage, {
-        svg: mood => G.svg(mood, "#8B5CFF", { outfit: GL2.outfit(), lp: GL2.isLP(), calm: true }),
-        talkSvg, diplomas: diplomas(), lines: SAY, kidId: S.me.student.id,
-        roomItems: roomItems(), equipped: equipped(),
+        svg: mood => G.svg(mood, "#8B5CFF", { outfit: kid ? (kid.outfit || {}) : GL2.outfit(), lp: GL2.isLP(), calm: true }),
+        talkSvg, diplomas: kid ? [] : diplomas(), lines: SAY, kidId: kid ? kid.id : S.me.student.id,
+        roomItems: roomItems(), equipped: kid ? (kid.room && Object.keys(kid.room).length ? kid.room : { links: "bett", teppich: "teppichrot" }) : equipped(),
+        layout: kid ? (kid.room3d || null) : ((S.me.extras || {}).room3d || null), readOnly: !!kid,
+        onLayout: L => { if (!kid) GL2.saveExtras({ room3d: L }); },
         calm: document.documentElement.classList.contains("calm"),
         speak: (text, key) => GL2.voice && GL2.voice.speak(text, "tap", [], key),
         isSpeaking: () => GL2.voice && GL2.voice.isSpeaking(),
@@ -87,6 +90,14 @@
       GL2.room3d = room;
     } catch (e) { stage.innerHTML = `<p class="r3-load">3D-Fehler: ${esc(e.message)}</p>`; return; }
     const bar = $("#r3Bar");
+    if (kid) {
+      const gave = () => (kid.hearts || []).includes(S.me.student.id);
+      const draw = () => { bar.innerHTML = `<span class="r3-sel">❤️ ${(kid.hearts || []).length} ${(kid.hearts || []).length === 1 ? "Herz" : "Herzen"}</span><button type="button" class="btn small primary" data-heart ${gave() ? "disabled" : ""}>${gave() ? "❤️ Dein Herz ist hier" : "❤️ Herz dalassen"}</button><button type="button" class="btn small" data-go="town">← Zurück zur Stadt</button>`; GL2.bindTop();
+        const hb = bar.querySelector("[data-heart]"); if (hb) hb.onclick = async () => { hb.disabled = true; try { const r = await S.be.townHeart(S.token, kid.id); kid.hearts = r.hearts || kid.hearts; if (GL2.townData) { const k2 = GL2.townData.kids.find(x => x.id === kid.id); if (k2) k2.hearts = kid.hearts; } draw(); room.say(SAY.r3_heart, "r3_heart", "love"); } catch (e) { GL2.toast("Das hat nicht geklappt: " + e.message, "err"); hb.disabled = false; } }; };
+      draw();
+      setTimeout(() => room && room.say(`${SAY.r3_visit}`, "r3_visit", "love"), 600);
+      return;
+    }
     const normalBar = () => { bar.innerHTML = `<button type="button" class="btn" data-edit>🛠️ Einrichten</button>`; bar.querySelector("[data-edit]").onclick = editBar; };
     const editBar = () => {
       room.setEdit(true); room.say(SAY.r3_edit, "r3_edit", "cool");
@@ -103,4 +114,59 @@
   };
   /* Beim Verlassen der Ansicht aufräumen (Grafikspeicher freigeben) */
   GL2.leaveRoom3d = () => { if (room) { room.destroy(); room = null; GL2.room3d = null; } };
+})();
+
+/* =====================================================================
+   Klassenstadt
+   ===================================================================== */
+(function () {
+  const GL2 = window.GL2, G = window.GLGlitch, { $, esc, S } = GL2;
+  let town = null;
+  GL2.viewTown = async function (app) {
+    if (town) { town.destroy(); town = null; }
+    app.innerHTML = GL2.topbar() + `<main class="wrap room3d" id="main">
+      <div class="page-h"><button type="button" class="btn small" data-go="home">← Start</button><h1>Klassenstadt</h1><span class="pill">Test</span></div>
+      <div class="r3-stage" id="r3Stage"><div class="r3-load" id="r3Load"><span class="glitch">${G.svg("happy", "#8B5CFF", { outfit: GL2.outfit(), lp: GL2.isLP() })}</span><p>Die Stadt wird aufgebaut …</p></div></div>
+      <div class="r3-bar" id="r3Bar"></div>
+      <p class="r3-hint">Tippe auf ein Haus, um das Kind zu besuchen. Mit einem Finger drehen, mit zwei Fingern zoomen.</p>
+    </main>`;
+    GL2.bindTop(); GL2.buddy.show(false);
+    const load = $("#r3Load"), SAY = window.GL2_SAY || {};
+    let data;
+    try { [data] = await Promise.all([S.be.town(S.token), GL2.loadBundle3d()]); }
+    catch (e) {
+      const missing = /kid_town|PGRST202|function|Funktion|schema cache/i.test(e.message || "");
+      load.innerHTML = `<p>${missing ? "Die Klassenstadt ist in der Datenbank noch nicht eingerichtet. Die Lehrperson muss einmal die Datei <b>supabase/klassenstadt.sql</b> im Supabase-Dashboard ausführen." : "Die Stadt konnte nicht geladen werden: " + esc(e.message)}</p><button type="button" class="btn primary" data-go="home">Zur Startseite</button>`;
+      GL2.bindTop(); return;
+    }
+    if (S.view.name !== "town") return;
+    GL2.townData = data;
+    const stage = $("#r3Stage"); load.remove();
+    const calm = document.documentElement.classList.contains("calm");
+    try {
+      town = window.GL2Town3d.mountTown(stage, {
+        kids: data.kids, meId: S.me.student.id, calm,
+        svgOf: k => G.svg("happy", "#8B5CFF", { outfit: k.id === S.me.student.id ? GL2.outfit() : (k.outfit || {}), lp: false, calm: true }),
+        speak: (text, key) => GL2.voice && GL2.voice.speak(text, "tap", [], key),
+        isSpeaking: () => GL2.voice && GL2.voice.isSpeaking(),
+        onHouse: (kid, lvl) => {
+          const L = window.GL2Town3d.HOUSE_LEVELS[lvl].n, mine = kid.id === S.me.student.id;
+          GL2.sheet(`<div class="sheet-h"><span class="glitch" style="width:70px;height:70px">${G.svg("happy", "#8B5CFF", { outfit: mine ? GL2.outfit() : (kid.outfit || {}), calm: true })}</span><div><h2>${mine ? "Dein Haus" : `Das Haus von ${esc(kid.first_name)}`}</h2><p>${esc(L)} · ★ ${kid.stars || 0} · ❤️ ${(kid.hearts || []).length}</p></div></div>
+            <p class="muted">${mine ? "Dein Haus wächst mit deinen Sternen. Besucher können dir ein Herz dalassen." : `Du kannst in ${esc(kid.first_name)}s Zimmer schauen und ein Herz dalassen.`}</p>
+            <div class="row">${mine ? `<button type="button" class="btn primary" data-go="room3d">🧊 Mein 3D-Zimmer</button>` : `<button type="button" class="btn primary" data-visit>🚪 Zimmer besuchen</button>`}</div>`,
+            (ov, close) => { const v = ov.querySelector("[data-visit]"); if (v) v.onclick = () => { close(); GL2.go({ name: "visit", kid }); }; const r = ov.querySelector("[data-go]"); if (r) r.onclick = () => { close(); GL2.go({ name: "room3d" }); }; });
+        }
+      });
+      GL2.town3d = town;
+    } catch (e) { stage.innerHTML = `<p class="r3-load">3D-Fehler: ${esc(e.message)}</p>`; return; }
+    const g = town.nextGoal(), bar = $("#r3Bar"), n = town.n, done = town.reached.length;
+    const pct = g ? Math.min(100, Math.round(100 * town.total / (g.per * n))) : 100;
+    bar.innerHTML = `<div class="goal"><span class="goal-ic" aria-hidden="true">${g ? g.ic : "🏆"}</span><div class="goal-t"><b>Klassenziel ${done + 1} von ${window.GL2Town3d.GOALS.length}: ${g ? esc(g.n) : "Alle Ziele geschafft!"}</b>
+      <span class="lvl-bar"><i style="width:${pct}%"></i></span><small>Zusammen habt ihr <b>${town.total} ★</b>${g ? ` · noch <b>${Math.max(0, g.per * n - town.total)} ★</b> bis zum ${esc(g.n)}` : ""}</small></div>
+      <span class="goal-done" title="erreichte Ziele">${window.GL2Town3d.GOALS.map(x => `<span class="${town.reached.includes(x.id) ? "on" : ""}" aria-label="${esc(x.n)}${town.reached.includes(x.id) ? " (erreicht)" : ""}">${x.ic}</span>`).join("")}</span></div>`;
+    setTimeout(() => town && town.say(SAY.r3_town, "r3_town"), 600);
+  };
+  GL2.loadBundle3d = () => new Promise((ok, no) => { if (window.GL2Town3d) return ok(); const s = document.createElement("script"); s.src = "js/room3d.bundle.js" + (window.GL2_V ? "?v=" + window.GL2_V : ""); s.onload = ok; s.onerror = () => no(new Error("3D konnte nicht geladen werden")); document.head.appendChild(s); });
+  const prevLeave = GL2.leaveRoom3d;
+  GL2.leaveRoom3d = () => { prevLeave && prevLeave(); if (town) { town.destroy(); town = null; GL2.town3d = null; } };
 })();

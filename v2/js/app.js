@@ -16,8 +16,8 @@
 
   /* ---------- Navigation ---------- */
   function go(view) {
-    if (S.view && S.view.name === "room3d" && view.name !== "room3d" && GL2.leaveRoom3d) GL2.leaveRoom3d();
-    S.view = view; store.set("gl2.view", ["subject", "room", "settings", "room3d"].includes(view.name) ? view : null, true);
+    if (S.view && ["room3d", "town", "visit"].includes(S.view.name) && GL2.leaveRoom3d) GL2.leaveRoom3d();
+    S.view = view; store.set("gl2.view", ["subject", "room", "settings", "room3d", "town"].includes(view.name) ? view : null, true);
     render(); window.scrollTo(0, 0);
   }
   GL2.go = go;
@@ -30,7 +30,7 @@
     if (loggedIn) GL2.buddy.start(); else GL2.buddy.stop();
     try {
       const r = v === "code" ? viewCode() : v === "names" ? viewNames() : v === "home" ? viewHome() : v === "subject" ? viewSubject(S.view.id)
-        : v === "room" ? GL2.viewRoom(app) : v === "room3d" ? GL2.viewRoom3d(app) : v === "settings" ? viewSettings() : null;
+        : v === "room" ? GL2.viewRoom(app) : v === "room3d" ? GL2.viewRoom3d(app) : v === "visit" ? GL2.viewRoom3d(app, S.view.kid) : v === "town" ? GL2.viewTown(app) : v === "settings" ? viewSettings() : null;
       if (r && r.catch) r.catch(err => { console.error(err); GL2.toast("Fehler: " + (err && err.message || err), "err", 9000); });
     } catch (err) { console.error(err); GL2.toast("Ups, gLiTCh hat sich verhaspelt: " + (err && err.message ? err.message : err), "err", 9000); }
     setTimeout(() => { const h = $("main h1"); if (h && document.activeElement === document.body) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }, 30);
@@ -40,7 +40,7 @@
   /* ---------- Kopfleiste ---------- */
   GL2.topbar = () => {
     const st = S.me && S.me.student, v = S.view.name;
-    const nav = [["home", "🏠", "Start"], ["room", "🛋️", "Zimmer"], ["settings", "⚙️", "Einstellungen"]];
+    const nav = [["home", "🏠", "Start"], ["room", "🛋️", "Zimmer"], ["town", "🏘️", "Klassenstadt"], ["settings", "⚙️", "Einstellungen"]];
     return `<header class="top"><div class="wrap top-in">
       <button type="button" class="brand" data-go="home" aria-label="Glitchlab 2.0, zur Startseite">
         <span class="brand-logo"><b>Glitch</b><b>lab</b></span><span class="brand-v">2.0</span></button>
@@ -225,6 +225,7 @@
           <span class="room-prev">${R ? R.roomSVG(roomOf()) : ""}<span class="room-prev-g">${gl("happy", { outfit: GL2.outfit(), lp: GL2.isLP(), calm: true })}</span></span>
           <span class="room-card-t"><b>gLiTChs Zimmer</b><small>Outfit, Farbe, Möbel, Emotes und Diplome</small></span><span class="go-arrow" aria-hidden="true">→</span>
         </button>
+        <button type="button" class="town-card card" data-go="town" aria-label="Klassenstadt öffnen"><span class="town-ic" aria-hidden="true">🏘️</span><span class="room-card-t"><b>Klassenstadt</b><small>Jedes Kind hat ein Haus. Mit euren Sternen wächst die Stadt.</small></span><span class="go-arrow" aria-hidden="true">→</span></button>
         <section class="subj-sec" aria-labelledby="fh">
           <div class="sec-h"><h2 id="fh">Fächer</h2></div>
           <div class="subjects">${H.subjects.map(s => {

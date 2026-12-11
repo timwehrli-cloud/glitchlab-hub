@@ -227,3 +227,5 @@ Sie benutzt **dieselbe Datenbank** wie 1.0: Klassencode, Bild-Passwort, Sterne, 
 Belohnungs-Regeln und Bilder kommen automatisch aus 1.0. Nach Änderungen an 1.0: `python3 tools/build_v2.py`.
 
 **gLiTChs Stimme (2.0):** Standard ist eine Roboterstimme, die im Browser erzeugt wird (eSpeak über meSpeak, GPL-Lizenz, Datei `v2/vendor/robo-voice.js`), mit Roboter-Effekt. In den Einstellungen gibt es auch «Natürlich» (Stimme des Geräts).
+
+**Klassenstadt (2.0):** Damit die Klassenstadt und die Besuche funktionieren, muss einmal `supabase/klassenstadt.sql` im Supabase-Dashboard ausgeführt werden (SQL Editor → New query → Inhalt einfügen → Run).

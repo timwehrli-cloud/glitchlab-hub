@@ -163,6 +163,8 @@
     if (R) CU.emotes.forEach(e => { if (!R.EMOTES.some(x => x.id === e.id)) R.EMOTES.push({ id: e.id, n: e.n, d: e.d || "", ic: e.ic || "✨", lv: 9999, req: e.badge ? { badge: e.badge, mod: e.mod, txt: e.reqTxt } : null }); });
     window.GLAB_ROOMBG = (S.me.extras || {}).bg || "pixel";
     GL2.ctx = ctx; GL2.T = T; GL2.CU = CU;
+    /* eigene Sterne im Konto merken (für die Klassenstadt) */
+    if (!GL2.isLP() && (S.me.extras || {}).stars !== T.stars) GL2.saveExtras({ stars: T.stars });
     return T;
   };
 
@@ -214,6 +216,8 @@
     if (v.name === "subject") return { t: "s", n: "2.0 · " + ((H.subjects.find(x => x.id === v.id) || {}).name || "") };
     if (v.name === "room") return { t: "h", n: "2.0 · gLiTChs Zimmer" };
     if (v.name === "room3d") return { t: "h", n: "2.0 · 3D-Zimmer" };
+    if (v.name === "town") return { t: "h", n: "2.0 · Klassenstadt" };
+    if (v.name === "visit") return { t: "h", n: "2.0 · Besuch bei " + (v.kid ? v.kid.first_name : "") };
     if (v.name === "settings") return { t: "h", n: "2.0 · Einstellungen" };
     return { t: "h", n: "2.0 · Startseite" };
   };

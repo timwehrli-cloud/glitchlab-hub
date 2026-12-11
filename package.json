@@ -3,7 +3,7 @@
   "private": true,
   "description": "Glitchlab – nur für die Werkzeuge nötig (3D-Zimmer bündeln). Die Seite selbst braucht kein npm.",
   "scripts": {
-    "build:3d": "esbuild v2/src/room3d.js --bundle --minify --format=iife --legal-comments=none --outfile=v2/js/room3d.bundle.js"
+    "build:3d": "esbuild v2/src/index.js --bundle --minify --format=iife --legal-comments=none --outfile=v2/js/room3d.bundle.js"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",
